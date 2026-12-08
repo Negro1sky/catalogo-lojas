@@ -1,5 +1,5 @@
 {
-  "atual": "2.1.0",
+  "atual": "2.2.0",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -7,6 +7,13 @@
       "data": "2026-12-08",
       "casca_minima": "1.0",
       "notas": "Primeira versão com atualização pelo painel (Ajustes > Sistema). Cadastro de item um por um, regra dos vendidos em Ajustes e Entrada de itens para o cadastro em lote."
+    },
+    {
+      "versao": "2.2.0",
+      "ref": "706922d7963d580d70be4ba373ebe91421fc1cfe",
+      "data": "2026-12-08",
+      "casca_minima": "1.0",
+      "notas": "Modelo limpo para lojas novas: a configuração pede o nome da loja, os códigos usam as iniciais do nome e nada da Typica vem de fábrica. Guia e testes do sistema no repositório."
     }
   ]
 }
