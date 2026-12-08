@@ -279,7 +279,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.1.0</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.2.0</p>
   </form>
 </section>
 
@@ -327,8 +327,8 @@ var S = {
 };
 function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.1.0';
-var VERSAO_SERVIDOR = '2.1.0'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.2.0';
+var VERSAO_SERVIDOR = '2.2.0'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -633,17 +633,15 @@ function medidor(vend, res, total, titulo) {
     (pv ? '<i class="m-v" style="width:' + pv + '%" title="Vendidas: ' + vend + '"></i>' : '') +
     (pr ? '<i class="m-r" style="width:' + pr + '%" title="Reservadas: ' + res + '"></i>' : '') + '</div>';
 }
-var RETIRADA_PADRAO = 'Rua Juvêncio Costa, 98 - Trindade, Florianópolis';
-var RETIRADA_SUGERIDA = 'Rua Juvêncio Costa, 98 - Trindade, Florianópolis. Retiradas a partir de segunda, 30/11, com horário combinado pelo WhatsApp.';
 function guia() {
   var D = S.data, ps = D.produtos, c = D.config;
   var nItens = ps.length;
   var prontos = ps.filter(function (p) { return p.revisao !== 'Pendente'; });
   var comPreco = prontos.filter(function (p) { return p.preco_anunciado > 0 || p.preco_a_combinar; }).length;
-  var ok1 = nItens > 0, ok2 = !!c.logo, ok3 = !!c.whatsapp, ok4 = prontos.length > 0 && comPreco === prontos.length;
+  var semNome = !String(c.nome_loja || '').trim();
+  var ok1 = nItens > 0, ok2 = !!c.logo, ok3 = !!c.whatsapp && !semNome, ok4 = prontos.length > 0 && comPreco === prontos.length;
   if (ok1 && ok2 && ok3 && ok4) return '';
   var ret = String(c.local_retirada || '').trim();
-  if (!ret || ret === RETIRADA_PADRAO) ret = RETIRADA_SUGERIDA;
   function passo(n, ok, titulo, desc, botao) {
     return '<li class="' + (ok ? 'feito' : '') + '"><span class="n">' + (ok ? '✓' : n) + '</span><div><b>' + esc(titulo) + '</b><div class="pq mut">' + desc + '</div></div><div>' + (botao || '') + '</div></li>';
   }
@@ -651,18 +649,18 @@ function guia() {
     (plataforma() ? passo(1, ok1, 'Adicionar os itens', ok1 ? nItens + ' itens no inventário.' : 'Tire fotos dos itens e envie de uma vez. A IA pode sugerir nome e descrição.', '<button class="btn' + (ok1 ? '' : ' pri') + '" data-a="adicionarFotos">' + (ok1 ? 'Adicionar mais' : 'Adicionar com fotos') + '</button>')
       : passo(1, ok1, 'Cadastrar os itens', ok1 ? nItens + ' itens no inventário.' : 'Um por um: foto, nome, descrição, quantidade e preço. Com preço, o item já entra no site.', '<button class="btn' + (ok1 ? '' : ' pri') + '" data-a="novoProduto">' + (ok1 ? 'Cadastrar mais' : 'Cadastrar item') + '</button>')) +
     passo(2, ok2, 'Logo e cores', ok2 ? 'Logo no site.' : 'Coloque a logo da loja. As cores do site podem seguir a marca.', ok2 ? '' : '<button class="btn" data-a="irAjustes">Colocar a logo</button>') +
-    passo(3, ok3, 'WhatsApp e retirada', ok3 ? 'WhatsApp ' + esc(whatsFmt(c.whatsapp)) + '.' : 'Para onde vão os pedidos do catálogo.', '') +
-    (ok3 ? '' : '<li class="sub"><div class="g2"><label>WhatsApp da loja (com DDD)<input id="g-w" inputmode="tel" placeholder="(48) 99999-9999"></label><label>Retirada<input id="g-r" value="' + esc(ret) + '"></label></div><button class="btn pri" data-a="salvarGuia" style="margin-top:8px">Salvar</button></li>') +
+    passo(3, ok3, 'Nome, WhatsApp e retirada', ok3 ? esc(c.nome_loja) + ' · WhatsApp ' + esc(whatsFmt(c.whatsapp)) + '.' : 'O nome aparece no site. O WhatsApp recebe os pedidos.', '') +
+    (ok3 ? '' : '<li class="sub">' + (semNome ? '<label style="margin-bottom:8px">Nome da loja<input id="g-n" maxlength="80" placeholder="Ex.: Antiquário Aurora"></label>' : '') + '<div class="g2"><label>WhatsApp da loja (com DDD)<input id="g-w" inputmode="tel" placeholder="(48) 99999-9999" value="' + esc(c.whatsapp ? whatsFmt(c.whatsapp) : '') + '"></label><label>Retirada<input id="g-r" value="' + esc(ret) + '" placeholder="Rua, número, bairro. Horário combinado pelo WhatsApp."></label></div><button class="btn pri" data-a="salvarGuia" style="margin-top:8px">Salvar</button></li>') +
     passo(4, ok4, 'Colocar os preços', prontos.length ? comPreco + ' de ' + prontos.length + ' itens com preço. Cada item com preço entra no site na hora.' : 'Depois de conferir os itens em Revisão.', ok1 && prontos.length ? '<button class="btn' + (ok1 && ok3 ? ' pri' : '') + '" data-a="irSemPreco">Colocar preços</button>' : '') +
     '</ol><p class="pq mut" style="margin:10px 0 0">Você só precisa guardar o link do site. O painel fica no rodapé dele, em "Acesso da equipe".</p></div>';
 }
-ACOES.carregarInicial = function () {
-  confirmar('Carregar os ' + S.data.qtdInventarioInicial + ' itens identificados nas fotos? Depois é só enviar as fotos e colocar os preços.', { ok: 'Carregar itens' }).then(function (s) { if (s) acao('carregarInventarioInicial', {}); });
-};
 ACOES.salvarGuia = function () {
-  var w = $('#g-w').value.trim(), r = $('#g-r').value.trim();
+  var w = $('#g-w').value.trim(), r = $('#g-r').value.trim(), gn = $('#g-n'), n = gn ? gn.value.replace(/\s+/g, ' ').trim() : '';
+  if (gn && !n) { toast('Digite o nome da loja.', 'erro'); gn.focus(); return; }
   if (w.replace(/\D/g, '').length < 10) { toast('Digite o WhatsApp com DDD.', 'erro'); $('#g-w').focus(); return; }
-  acao('salvarConfig', { config: { whatsapp: w, local_retirada: r } });
+  var cfg = { whatsapp: w, local_retirada: r };
+  if (n) cfg.nome_loja = n;
+  acao('salvarConfig', { config: cfg });
 };
 ACOES.irSemPreco = function () { S.inv.status = 'SemPreco'; S.inv.vista = 'tabela'; S.inv.busca = ''; S.inv.cat = ''; irPara('inventario'); };
 function renderPainel() {
@@ -1289,7 +1287,7 @@ function abrirNovaVenda(cfg) {
       if (disp(p.codigo) > 0) return '<button type="button" class="btn peq" data-nvadd="' + esc(p.codigo) + '" style="' + est + '">+ ' + cab + (disp(p.codigo) > 1 ? ' <span class="mut">· ' + disp(p.codigo) + ' disp.</span>' : '') + '</button>';
       var porque = !(num(p.qtd_inicial) > 0) ? 'quantidade 0 no inventário. Corrija a quantidade na aba Inventário para poder vender' : (p.qtd_reservada > 0 && !p.qtd_vendida ? 'está reservado em outra venda' : 'já foi vendido');
       return '<button type="button" class="btn peq" disabled style="' + est + '">' + cab + ' <span style="color:var(--red)">(' + porque + ')</span></button>';
-    }).join('') : '<span class="mut pq">Nada encontrado. Tente uma palavra só, como "estante", ou o código (TF-090).</span>';
+    }).join('') : '<span class="mut pq">Nada encontrado. Tente uma palavra só, como "estante", ou o código do item.</span>';
   }
   var corpo = '<div style="border:1px dashed var(--line2);border-radius:var(--r);padding:10px;display:grid;gap:8px;background:var(--bg)">' +
       '<label class="pq" style="margin:0"><b>Adicionar item ou combo do site</b> ' + (cfg.livre ? '(busque pelo nome ou código)' : '(o que a pessoa levou a mais)') + '<input id="nv-bu" type="search" placeholder="Ex.: estante, colher, TF-090" autocomplete="off" enterkeyhint="search"></label><div id="nv-res" style="display:grid;gap:4px"></div>' +
@@ -2711,7 +2709,7 @@ ACOES.copiarFichaLoja = function () { copiar(fichaLoja()); };
 ACOES.copiarInstrucoes = function () { copiar(INSTRUCOES_PROJETO); };
 function fichaLoja() {
   var c = S.data.config, e = S.data.entrada || {};
-  var pref = String(c.prefixo_codigo || 'TF').toLowerCase().replace(/[^a-z0-9]/g, '') || 'loja';
+  var pref = String(c.prefixo_codigo || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'loja';
   return [
     'FICHA DA LOJA',
     'Loja: ' + (c.nome_loja || ''),
@@ -2890,7 +2888,7 @@ ACOES.salvarCfg = function () {
   acao('salvarConfig', { config: cfg });
 };
 ACOES.backup = function () { acao('backup', {}, { semRender: true }).then(function (r) { if (r && r.url) $('#bk-r').innerHTML = '<div class="info-box">Backup salvo. <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir</a></div>'; }); };
-ACOES.backupJson = function () { baixarBlob(new Blob([JSON.stringify(S.data, null, 1)], { type: 'application/json' }), 'liquidacao-backup-' + hojeISO() + '.json'); };
+ACOES.backupJson = function () { baixarBlob(new Blob([JSON.stringify(S.data, null, 1)], { type: 'application/json' }), 'catalogo-backup-' + hojeISO() + '.json'); };
 
 var COLS_EXPORT_P = ['codigo', 'nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'qtd_disponivel', 'qtd_reservada', 'qtd_vendida', 'qtd_entregue', 'preco_ideal', 'preco_minimo', 'preco_anunciado', 'preco_a_combinar', 'valor_vendido', 'status', 'publicar', 'revisao', 'motivo_revisao', 'foto', 'fotos_extras', 'foto_origem', 'observacoes'];
 var COLS_EXPORT_V = ['id', 'data', 'data_venda', 'tipo', 'combo_nome', 'status', 'comprador', 'contato', 'itens', 'valor_total', 'valor_recebido', 'pagamento', 'forma_pagamento', 'parcelas', 'valor_cobrado', 'taxa_cartao', 'retirada', 'reservado_ate', 'data_entrega', 'observacoes', 'motivo_cancelamento', 'registrado_por'];
@@ -2917,7 +2915,7 @@ ACOES.exportarXlsx = function () {
     X.utils.book_append_sheet(wb, X.utils.json_to_sheet(linhasExport('itens')), 'Itens vendidos');
     X.utils.book_append_sheet(wb, X.utils.json_to_sheet(S.data.combos.map(function (c) { return { id: c.id, nome: c.nome, itens: c.lista.map(function (i) { return i.quantidade + 'x ' + i.codigo; }).join(', '), preco_final: c.preco_final, publico: c.publico }; })), 'Combos');
     var bytes = X.write(wb, { bookType: 'xlsx', type: 'array' });
-    busy(false); baixarBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'liquidacao-' + hojeISO() + '.xlsx');
+    busy(false); baixarBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'catalogocao-' + hojeISO() + '.xlsx');
   }).catch(function () { busy(false); toast('Não consegui carregar o gerador de Excel. Baixando em CSV.', 'erro'); ACOES.exportarCsv({ dataset: { t: 'produtos' } }); });
 };
 var MAPA_COLS = {

@@ -17,6 +17,12 @@ A atualização só baixa código. Nenhum dado da loja é enviado para fora.
 
 1. Crie uma planilha nova na conta Google da loja e abra **Extensões > Apps Script**.
 2. Apague o conteúdo do arquivo de código e cole `casca/Codigo.gs`. Salve.
-3. Na planilha (recarregue a página): **Catálogo > 1. Configurar sistema** e depois **2. Definir senha do painel**.
+3. Na planilha (recarregue a página): **Catálogo > 1. Configurar sistema** (pede o nome da loja) e depois **2. Definir senha do painel**.
 4. No editor: **Implantar > Nova implantação > App da Web**, executar como **Eu**, acesso **Qualquer pessoa**.
 5. O link do app é o site dos clientes. O painel é o mesmo link com `?page=admin`.
+
+## Para quem desenvolve
+
+- Guia completo (arquitetura, regras, testes e como publicar): `CLAUDE.md`.
+- Testes: `bash testes/rodar.sh` (só precisa do Node).
+- Publicar: `python3 ferramentas/publicar.py 2.2.1 "o que mudou"` e depois `git push origin main`.

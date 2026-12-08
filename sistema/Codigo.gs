@@ -21,14 +21,14 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.1.0'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.1.0'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.2.0'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.2.0'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
 var FUNCOES_PUBLICAS = ['getCatalogo', 'login', 'api', 'fecharCarrinho'];
 /* Funções deste arquivo. Se o projeto tiver outras, o diagnóstico avisa (código de outro arquivo pode atrapalhar). */
-var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,carregarInventarioInicial_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,prepararItensVenda_,problemasPreco_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
+var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
 
 var ABA = {
   PRODUTOS: 'Produtos',
@@ -63,13 +63,13 @@ var FORMATOS = {
 };
 
 var CONFIG_PADRAO = [
-  ['nome_loja', 'Typica Floripa', 'Nome que aparece no catálogo e nas artes.'],
+  ['nome_loja', '', 'Nome que aparece no catálogo e nas artes.'],
   ['whatsapp', '', 'WhatsApp que recebe os pedidos, com DDI e DDD, só números. Ex.: 5548999999999'],
   ['instagram', '', 'Perfil do Instagram, sem @.'],
-  ['subtitulo_catalogo', 'Móveis, equipamentos e objetos com preço especial. Retirada no local.', 'Texto curto abaixo do título.'],
-  ['local_retirada', 'Rua Juvêncio Costa, 98 - Trindade, Florianópolis', 'Endereço e horários de retirada.'],
+  ['subtitulo_catalogo', 'Peças à venda. Retirada combinada pelo WhatsApp.', 'Texto curto abaixo do título.'],
+  ['local_retirada', '', 'Endereço e horários de retirada.'],
   ['rodape_catalogo', 'Itens usados, vendidos no estado em que se encontram. Retirada combinada pelo WhatsApp.', 'Aviso no fim do catálogo.'],
-  ['prefixo_codigo', 'TF', 'Prefixo dos códigos novos (ex.: TF gera TF-001).'],
+  ['prefixo_codigo', '', 'Prefixo dos códigos novos (ex.: AA gera AA-001). Vazio: iniciais do nome da loja.'],
   ['categorias', 'Mesas\nCadeiras\nPoltronas e sofás\nBancos\nLuminárias\nQuadros\nEspelhos\nPlantas e vasos\nPrateleiras e estantes\nEquipamentos de cozinha\nEquipamentos de cafeteria\nEletrodomésticos\nUtensílios\nDecoração\nOutros', 'Uma categoria por linha, na ordem do catálogo.'],
   ['estados', 'Como novo\nMuito bom\nBom\nRegular\nPrecisa de reparo', 'Estados de conservação, um por linha.'],
   ['validade_reserva_dias', '3', 'Dias padrão de validade de uma reserva.'],
@@ -234,8 +234,28 @@ function onOpen() {
 function menuConfigurar() {
   var ui = SpreadsheetApp.getUi();
   configurar_(SpreadsheetApp.getActiveSpreadsheet());
+  var cfg = lerConfig_(), extra = '';
+  if (!String(cfg.nome_loja || '').trim()) {
+    var r = ui.prompt('Nome da loja', 'Como a loja se chama? Ele aparece no site e no painel (dá para mudar depois em Ajustes).', ui.ButtonSet.OK_CANCEL);
+    var nome = r.getSelectedButton() === ui.Button.OK ? String(r.getResponseText() || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+    if (nome) {
+      salvarChavesConfig_({ nome_loja: nome, prefixo_codigo: String(cfg.prefixo_codigo || '').trim() || prefixoDoNome_(nome) });
+      extra = '\n\nLoja: ' + nome + '. Os códigos dos itens vão começar com ' + (String(cfg.prefixo_codigo || '').trim() || prefixoDoNome_(nome)) + '-001.';
+    }
+  }
   ui.alert('Sistema configurado',
-    'Abas e pastas do Drive criadas.\n\nPróximo passo: menu Catálogo > 2. Definir senha do painel.', ui.ButtonSet.OK);
+    'Abas e pastas do Drive criadas.' + extra + '\n\nPróximo passo: menu Catálogo > 2. Definir senha do painel.', ui.ButtonSet.OK);
+}
+/** Grava chaves da Config direto (sem as validações do painel). */
+function salvarChavesConfig_(obj) {
+  var linhas = lerObjetos_(ABA.CONFIG), feitas = {};
+  linhas.forEach(function (r) {
+    var k = String(r.chave || '').trim();
+    if (Object.prototype.hasOwnProperty.call(obj, k)) { r.valor = obj[k]; salvarObjeto_(ABA.CONFIG, r); feitas[k] = true; }
+  });
+  var novas = Object.keys(obj).filter(function (k) { return !feitas[k]; }).map(function (k) { return { chave: k, valor: obj[k], descricao: '' }; });
+  if (novas.length) adicionarObjetos_(ABA.CONFIG, novas);
+  CacheService.getScriptCache().remove(CHAVE_CACHE_CATALOGO);
 }
 
 function menuDefinirSenha() {
@@ -643,7 +663,6 @@ function executarAcao_(usuario, acao, d) { /* marca-1.2.3 */
     case 'pedidoStatus': return pedidoStatus_(usuario, d);
     case 'salvarConfig': return salvarConfig_(usuario, d);
     case 'importarProdutos': return importarProdutos_(usuario, d);
-    case 'carregarInventarioInicial': return carregarInventarioInicial_(usuario);
     case 'fotoBase64': return fotoBase64_(d);
     case 'salvarArquivo': return salvarArquivo_(usuario, d);
     case 'gerarPdf': return gerarPdf_(usuario);
@@ -1304,8 +1323,23 @@ function normalizarAvulsos_(lista) {
   }).filter(function (a) { return a.nome; }).slice(0, 30);
 }
 
+/** Iniciais do nome da loja para os códigos: "Antiquário Aurora" vira AA, "Relíquia" vira RE. */
+function prefixoDoNome_(nome) {
+  var limpo = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ');
+  var pal = limpo.split(/\s+/).filter(function (w) { return w && ['DE', 'DA', 'DO', 'DAS', 'DOS', 'E', 'A', 'O', 'THE'].indexOf(w) < 0; });
+  if (!pal.length) return 'IT';
+  if (pal.length === 1) return pal[0].slice(0, 2);
+  return pal.slice(0, 3).map(function (w) { return w[0]; }).join('');
+}
+/** Prefixo mais usado nos códigos que já existem (para lojas sem prefixo configurado). */
+function prefixoExistente_(produtos) {
+  var cont = {}, melhor = '', n = 0;
+  (produtos || []).forEach(function (p) { var m = /^([A-Z0-9]{1,6})-\d+$/.exec(String(p.codigo || '')); if (m) cont[m[1]] = (cont[m[1]] || 0) + 1; });
+  Object.keys(cont).forEach(function (k) { if (cont[k] > n) { n = cont[k]; melhor = k; } });
+  return melhor;
+}
 function proximoCodigo_(base, extras) {
-  var pref = String(base.config.prefixo_codigo || 'TF').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'TF';
+  var pref = String(base.config.prefixo_codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || prefixoExistente_(base.produtos) || prefixoDoNome_(base.config.nome_loja);
   var re = new RegExp('^' + pref + '-(\\d+)$');
   var max = 0;
   base.produtos.concat(extras || []).forEach(function (p) {
@@ -1373,7 +1407,6 @@ function dadosAdmin_(usuario, base) {
     urlCatalogo: urlCatalogo_(base.config),
     urlPlanilha: ss_().getUrl(),
     urlAdmin: urlApp_() ? urlApp_() + '?page=admin' : '',
-    qtdInventarioInicial: INVENTARIO_INICIAL.length,
     ia: iaStatus_(base.config),
     plataforma: modoPlataforma_(),
     sistema: infoSistema_(false),
@@ -2159,7 +2192,7 @@ function salvarConfig_(usuario, d) {
     var v = String(entrada[k] === null || entrada[k] === undefined ? '' : entrada[k]).trim();
     if (k === 'whatsapp') v = normalizarWhats_(v);
     if (k === 'instagram') v = v.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
-    if (k === 'prefixo_codigo') v = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'TF';
+    if (k === 'prefixo_codigo') v = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     if (k === 'validade_reserva_dias') v = String(Math.max(0, Math.round(num_(v))) || 3);
     if (k === 'dias_agendamento') v = String(Math.min(60, Math.max(1, Math.round(num_(v)) || 14)));
     if (k === 'horarios_visita') {
@@ -2209,115 +2242,6 @@ function salvarConfig_(usuario, d) {
   return resposta_(usuario, 'Configurações salvas.');
 }
 
-/* ============================================================
- *  INVENTÁRIO INICIAL (identificado nas 64 fotos)
- *  Carregado com um clique pelo painel. Só roda com o inventário vazio,
- *  para nunca sobrescrever o que já foi editado.
- * ============================================================ */
-
-function carregarInventarioInicial_(usuario) {
-  var base = carregarBase_();
-  if (base.produtos.length) throw new Error('O inventário já tem produtos. A carga inicial só funciona com ele vazio.');
-  var agora = new Date();
-  var novos = INVENTARIO_INICIAL.map(function (ent) {
-    var p = { codigo: ent.codigo, qtd_inicial: 1, publicar: true, revisao: 'OK', criado_em: agora, atualizado_em: agora };
-    aplicarCamposProduto_(p, ent);
-    return p;
-  });
-  adicionarObjetos_(ABA.PRODUTOS, novos);
-  registrarLog_(usuario, 'carga_inicial', novos.length + ' produtos');
-  return resposta_(usuario, novos.length + ' itens carregados. Agora envie as fotos.');
-}
-
-var INVENTARIO_INICIAL = [
-  {"codigo": "TF-001", "nome": "Mesa quadrada de madeira escura", "categoria": "Mesas", "descricao": "Mesa quadrada de madeira escura com pés retos, para 4 lugares. Vai bem em cozinha, copa ou cantinho de café.", "qtd_inicial": 1, "foto_origem": "F13 (WhatsApp Image 2026-11-27 at 15.43.59 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-002", "nome": "Aparador turquesa entalhado", "categoria": "Mesas", "descricao": "Aparador de madeira pintado em turquesa, com entalhes na saia e na travessa inferior e pés torneados. Peça com muita personalidade para hall ou sala.", "qtd_inicial": 1, "foto_origem": "F15 (WhatsApp Image 2026-11-27 at 15.43.59 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-003", "nome": "Mesa bistrô redonda de metal cinza", "categoria": "Mesas", "descricao": "Mesa redonda de metal cinza com tampo perfurado em desenho circular e estrutura articulada. Boa para varanda e área externa.", "qtd_inicial": 1, "foto_origem": "F26 (WhatsApp Image 2026-11-27 at 15.44.02 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-004", "nome": "Mesa baixa de ripas com pés brancos", "categoria": "Mesas", "descricao": "Mesa baixa quadrada com tampo de ripas de madeira e pés brancos torneados. Funciona como mesa de centro ou de apoio.", "qtd_inicial": 1, "foto_origem": "F29 (WhatsApp Image 2026-11-27 at 15.44.03.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-005", "nome": "Mesa bistrô redonda metálica", "categoria": "Mesas", "descricao": "Mesa bistrô redonda com tampo metálico, coluna central e base de três pés. Clássica de café.", "qtd_inicial": 1, "foto_origem": "F31 (WhatsApp Image 2026-11-27 at 15.44.03 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-006", "nome": "Mesa quadrada de ripas com base em cruz", "categoria": "Mesas", "descricao": "Mesa quadrada com tampo de ripas de madeira e base de madeira em cruz. Visual rústico.", "qtd_inicial": 1, "foto_origem": "F33 (WhatsApp Image 2026-11-27 at 15.44.04.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-007", "nome": "Mesa redonda com tampo de pedra", "categoria": "Mesas", "descricao": "Mesa redonda com tampo de pedra clara com veios e pé central de madeira com três apoios.", "qtd_inicial": 1, "foto_origem": "F40 (WhatsApp Image 2026-11-27 at 15.44.05 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-008", "nome": "Mesa redonda turquesa", "categoria": "Mesas", "descricao": "Mesa redonda pintada em turquesa brilhante, com pé central e quatro apoios curvos.", "qtd_inicial": 1, "foto_origem": "F41 (WhatsApp Image 2026-11-27 at 15.44.06.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-009", "nome": "Mesa quadrada de tábuas com pé torneado", "categoria": "Mesas", "descricao": "Mesa quadrada com tampo de tábuas de madeira e pé central torneado escuro sobre base redonda.", "qtd_inicial": 1, "foto_origem": "F61 (WhatsApp Image 2026-11-27 at 15.44.11 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-010", "nome": "Cadeira estofada bege", "categoria": "Cadeiras", "descricao": "Cadeira com assento e encosto estofados em tecido bege e pés de madeira.", "qtd_inicial": 4, "foto_origem": "F13 (WhatsApp Image 2026-11-27 at 15.43.59 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-011", "nome": "Cadeira de palhinha com medalhão", "categoria": "Cadeiras", "descricao": "Cadeira de madeira escura com encosto oval em palhinha, assento estofado listrado e pés curvos.", "qtd_inicial": 1, "foto_origem": "F07 (WhatsApp Image 2026-11-27 at 15.43.57 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-012", "nome": "Cadeira rústica azul com coração", "categoria": "Cadeiras", "descricao": "Cadeira rústica de madeira com pintura azul e branca desgastada, encosto com recorte de coração e assento de ripas.", "qtd_inicial": 1, "foto_origem": "F14 (WhatsApp Image 2026-11-27 at 15.43.59 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-013", "nome": "Cadeira de espaldar alto entalhada", "categoria": "Cadeiras", "descricao": "Cadeira de espaldar alto em madeira escura torneada, com assento e encosto estofados em tecido vermelho e creme.", "qtd_inicial": 1, "foto_origem": "F19 (WhatsApp Image 2026-11-27 at 15.44.00 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-014", "nome": "Cadeira metálica com trançado bege", "categoria": "Cadeiras", "descricao": "Cadeira com estrutura metálica tubular e assento e encosto em trançado bege. Leve, boa para área externa.", "qtd_inicial": 1, "foto_origem": "F20 (WhatsApp Image 2026-11-27 at 15.44.00 (4).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-015", "nome": "Cadeira cinza vazada", "categoria": "Cadeiras", "descricao": "Cadeira cinza de plástico com desenho vazado orgânico. Moderna e fácil de limpar.", "qtd_inicial": 1, "foto_origem": "F21 (WhatsApp Image 2026-11-27 at 15.44.01.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-016", "nome": "Cadeira branca com base cromada", "categoria": "Cadeiras", "descricao": "Cadeira com assento e encosto estofados em branco e base metálica cromada.", "qtd_inicial": 1, "foto_origem": "F24 (WhatsApp Image 2026-11-27 at 15.44.01 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-017", "nome": "Cadeira transparente com base metálica", "categoria": "Cadeiras", "descricao": "Cadeira com concha transparente e base metálica tubular. Leve no visual, combina com qualquer ambiente.", "qtd_inicial": 1, "foto_origem": "F25 (WhatsApp Image 2026-11-27 at 15.44.02.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-018", "nome": "Poltrona de madeira curvada", "categoria": "Poltronas e sofás", "descricao": "Poltrona de madeira escura com encosto alto e braços largos curvados. Acompanha almofada vermelha.", "qtd_inicial": 1, "foto_origem": "F45 (WhatsApp Image 2026-11-27 at 15.44.07 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-019", "nome": "Cadeira giratória de madeira com braços", "categoria": "Cadeiras", "descricao": "Cadeira giratória de madeira com braços curvos e base de quatro pés, estilo escritório antigo. Acompanha almofada listrada.", "qtd_inicial": 1, "foto_origem": "F48 (WhatsApp Image 2026-11-27 at 15.44.08.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-020", "nome": "Poltrona de veludo azul", "categoria": "Poltronas e sofás", "descricao": "Poltrona com encosto em formato de asas, capitonê e tecido aveludado azul com textura floral. Tecido com desgaste visível.", "qtd_inicial": 1, "foto_origem": "F56 (WhatsApp Image 2026-11-27 at 15.44.10.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-021", "nome": "Cadeira turquesa", "categoria": "Cadeiras", "descricao": "Cadeira com concha turquesa e pés metálicos na mesma cor. Alegre e prática.", "qtd_inicial": 1, "foto_origem": "F58 (WhatsApp Image 2026-11-27 at 15.44.10 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-022", "nome": "Cadeira amarela estilo Eames", "categoria": "Cadeiras", "descricao": "Cadeira com concha amarela com braços e pés de madeira com travas metálicas, estilo Eames.", "qtd_inicial": 1, "foto_origem": "F59 (WhatsApp Image 2026-11-27 at 15.44.10 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-023", "nome": "Cadeira dobrável de madeira escura", "categoria": "Cadeiras", "descricao": "Cadeira dobrável de madeira escura com assento de ripas.", "qtd_inicial": 1, "foto_origem": "F05 (WhatsApp Image 2026-11-27 at 15.34.23 (3).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece só parcialmente (F05, com a planta em cima) e há outras parecidas ao fundo da F20 e da F29. Confirmar quantidade e tirar uma foto individual."},
-  {"codigo": "TF-024", "nome": "Banqueta alta com assento estofado", "categoria": "Bancos", "descricao": "Banqueta alta com assento redondo estofado marrom, aro metálico, encosto baixo de metal e pés de madeira.", "qtd_inicial": 1, "foto_origem": "F60 (WhatsApp Image 2026-11-27 at 15.44.11.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-025", "nome": "Banqueta alta de madeira com encosto", "categoria": "Bancos", "descricao": "Banqueta alta de madeira com assento redondo e encosto de palitos.", "qtd_inicial": 1, "foto_origem": "F62 (WhatsApp Image 2026-11-27 at 15.44.11 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-026", "nome": "Pendente cônico vermelho", "categoria": "Luminárias", "descricao": "Luminária pendente em formato cônico, cor vinho por fora e interior claro.", "qtd_inicial": 1, "foto_origem": "F06 (WhatsApp Image 2026-11-27 at 15.43.57.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-027", "nome": "Pendente sino amarelo", "categoria": "Luminárias", "descricao": "Luminária pendente em formato de sino, amarela, com fio na mesma cor.", "qtd_inicial": 1, "foto_origem": "F09 (WhatsApp Image 2026-11-27 at 15.43.58.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-028", "nome": "Pendente de corda com dois globos âmbar", "categoria": "Luminárias", "descricao": "Luminária pendente com cordas de sisal e dois globos de vidro âmbar com desenho trabalhado.", "qtd_inicial": 1, "foto_origem": "F11 (WhatsApp Image 2026-11-27 at 15.43.58 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-029", "nome": "Pendente quadrado de madeira e palhinha", "categoria": "Luminárias", "descricao": "Luminária pendente quadrada com estrutura de madeira e laterais em palhinha.", "qtd_inicial": 1, "foto_origem": "F23 (WhatsApp Image 2026-11-27 at 15.44.01 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-030", "nome": "Pendente de corda com tulipa laranja", "categoria": "Luminárias", "descricao": "Luminária pendente com corda e cúpula de vidro em formato de tulipa, degradê branco e laranja.", "qtd_inicial": 1, "foto_origem": "F27 (WhatsApp Image 2026-11-27 at 15.44.02 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-031", "nome": "Pendente estilo Tiffany verde", "categoria": "Luminárias", "descricao": "Luminária pendente estilo Tiffany com vidros verdes e translúcidos texturizados.", "qtd_inicial": 1, "foto_origem": "F32 (WhatsApp Image 2026-11-27 at 15.44.03 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-032", "nome": "Luminária de chão dourada estilo lampião", "categoria": "Luminárias", "descricao": "Luminária de piso em metal dourado no estilo lampião antigo, com cúpula metálica.", "qtd_inicial": 1, "foto_origem": "F39 (WhatsApp Image 2026-11-27 at 15.44.05 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-033", "nome": "Pendente metálico com cúpulas de vidro", "categoria": "Luminárias", "descricao": "Luminária pendente em metal prateado trabalhado, com cúpulas de vidro fosco e corda.", "qtd_inicial": 1, "foto_origem": "F42 (WhatsApp Image 2026-11-27 at 15.44.06 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-034", "nome": "Pendente cônico azul-claro", "categoria": "Luminárias", "descricao": "Luminária pendente cônica azul-claro com soquete metálico aparente.", "qtd_inicial": 1, "foto_origem": "F44 (WhatsApp Image 2026-11-27 at 15.44.07.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-035", "nome": "Lustre de pingentes em camadas", "categoria": "Luminárias", "descricao": "Lustre com pingentes transparentes facetados em camadas e acabamento cromado.", "qtd_inicial": 1, "foto_origem": "F50 (WhatsApp Image 2026-11-27 at 15.44.08 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-036", "nome": "Pendente de corda com tulipa âmbar", "categoria": "Luminárias", "descricao": "Luminária pendente com corda e cúpula de vidro âmbar fosco em formato de tulipa.", "qtd_inicial": 1, "foto_origem": "F53 (WhatsApp Image 2026-11-27 at 15.44.09 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-037", "nome": "Pendente estilo Tiffany âmbar", "categoria": "Luminárias", "descricao": "Luminária pendente estilo Tiffany com vidros âmbar e translúcidos texturizados.", "qtd_inicial": 1, "foto_origem": "F54 (WhatsApp Image 2026-11-27 at 15.44.09 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-038", "nome": "Pendente domo vermelho grande", "categoria": "Luminárias", "descricao": "Luminária pendente grande em formato de domo, vermelha, estilo industrial.", "qtd_inicial": 1, "foto_origem": "F55 (WhatsApp Image 2026-11-27 at 15.44.09 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-039", "nome": "Pintura casarão com palmeira", "categoria": "Quadros", "descricao": "Pintura sobre tela com casarão, árvores e palmeira. Assinada.", "qtd_inicial": 1, "foto_origem": "F08 (WhatsApp Image 2026-11-27 at 15.43.57 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-040", "nome": "Pintura praia com pedras", "categoria": "Quadros", "descricao": "Pintura sobre tela de paisagem de praia com pedras e vegetação. Assinada.", "qtd_inicial": 1, "foto_origem": "F08 (WhatsApp Image 2026-11-27 at 15.43.57 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-041", "nome": "Pintura arcos à beira d'água", "categoria": "Quadros", "descricao": "Pintura sobre tela com construção em arcos à beira d'água. Assinada.", "qtd_inicial": 1, "foto_origem": "F08 (WhatsApp Image 2026-11-27 at 15.43.57 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-042", "nome": "Relógio de parede colorido", "categoria": "Decoração", "descricao": "Relógio de parede retangular com blocos coloridos em vermelho, amarelo, azul e preto.", "qtd_inicial": 1, "foto_origem": "F06 (WhatsApp Image 2026-11-27 at 15.43.57.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-043", "nome": "Prato decorativo octogonal com pássaro", "categoria": "Decoração", "descricao": "Prato decorativo branco octogonal com pássaro e flores, borda com filete dourado.", "qtd_inicial": 1, "foto_origem": "F16 (WhatsApp Image 2026-11-27 at 15.44.00.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-044", "nome": "Prato decorativo com dois pássaros", "categoria": "Decoração", "descricao": "Prato decorativo branco com dois pássaros sobre galho florido e filete dourado na borda.", "qtd_inicial": 1, "foto_origem": "F51 (WhatsApp Image 2026-11-27 at 15.44.08 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-045", "nome": "Prato decorativo com borda dourada vazada", "categoria": "Decoração", "descricao": "Prato decorativo com borda vazada dourada e cena romântica pintada no centro.", "qtd_inicial": 1, "foto_origem": "F64 (WhatsApp Image 2026-11-27 at 15.44.11 (4).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-046", "nome": "Prato azul e branco 1971", "categoria": "Decoração", "descricao": "Prato decorativo azul e branco com paisagem de inverno, árvore e lebre. Datado de 1971 na borda.", "qtd_inicial": 1, "foto_origem": "F34 (WhatsApp Image 2026-11-27 at 15.44.04 (1).jpeg)", "revisao": "OK", "observacoes": "Conferir a marca no verso: pratos comemorativos datados podem ter valor de coleção."},
-  {"codigo": "TF-047", "nome": "Prato azul e branco 1969", "categoria": "Decoração", "descricao": "Prato decorativo azul e branco com cena de fazenda no inverno e aves. Datado de 1969 na borda.", "qtd_inicial": 1, "foto_origem": "F63 (WhatsApp Image 2026-11-27 at 15.44.11 (3).jpeg)", "revisao": "OK", "observacoes": "Conferir a marca no verso: pratos comemorativos datados podem ter valor de coleção."},
-  {"codigo": "TF-048", "nome": "Prato azul Old Homestead in Winter", "categoria": "Decoração", "descricao": "Prato decorativo azul e branco com casa de campo na neve (legenda Old Homestead in Winter).", "qtd_inicial": 1, "foto_origem": "F36 (WhatsApp Image 2026-11-27 at 15.44.04 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-049", "nome": "Trepadeira em vaso preto", "categoria": "Plantas e vasos", "descricao": "Planta trepadeira em vaso plástico preto.", "qtd_inicial": 1, "foto_origem": "F01 (WhatsApp Image 2026-11-27 at 15.34.22.jpeg)", "revisao": "Pendente", "motivo_revisao": "A planta sobe pelo tronco: confirmar se ela sai inteira com o vaso."},
-  {"codigo": "TF-050", "nome": "Planta florida no cesto de vime", "categoria": "Plantas e vasos", "descricao": "Planta com flores amarelas plantada em cesto de vime.", "qtd_inicial": 1, "foto_origem": "F02 (WhatsApp Image 2026-11-27 at 15.34.23.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-051", "nome": "Begônia maculata em vaso pendente", "categoria": "Plantas e vasos", "descricao": "Begônia de folhas com bolinhas brancas em vaso pendurado.", "qtd_inicial": 1, "foto_origem": "F03 (WhatsApp Image 2026-11-27 at 15.34.23 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-052", "nome": "Planta pendente em vaso marrom", "categoria": "Plantas e vasos", "descricao": "Planta pendente em vaso marrom suspenso.", "qtd_inicial": 1, "foto_origem": "F04 (WhatsApp Image 2026-11-27 at 15.34.23 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-053", "nome": "Planta alta em vaso preto", "categoria": "Plantas e vasos", "descricao": "Planta alta de folhas estreitas em vaso plástico preto.", "qtd_inicial": 1, "foto_origem": "F05 (WhatsApp Image 2026-11-27 at 15.34.23 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-054", "nome": "Fogão industrial 6 bocas", "categoria": "Equipamentos de cozinha", "descricao": "Fogão industrial de 6 bocas com estrutura metálica e prateleira inferior.", "qtd_inicial": 1, "foto_origem": "F35 (WhatsApp Image 2026-11-27 at 15.44.04 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-055", "nome": "Forno turbo Progás PRP-004 (analógico)", "categoria": "Equipamentos de cozinha", "descricao": "Forno turbo Progás com câmara de inox, ventoinha, grades laterais e controles de temperatura e tempo.", "qtd_inicial": 1, "foto_origem": "F37 (WhatsApp Image 2026-11-27 at 15.44.05.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-056", "nome": "Forno turbo Progás PRP-004 Plus (digital)", "categoria": "Equipamentos de cozinha", "descricao": "Forno turbo Progás com painel digital de temperatura e porta de vidro.", "qtd_inicial": 1, "foto_origem": "F52 (WhatsApp Image 2026-11-27 at 15.44.09.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-057", "nome": "Freezer horizontal Consul", "categoria": "Equipamentos de cozinha", "descricao": "Freezer horizontal Consul de uma tampa, com trava a chave. Tem marcas de uso na lateral.", "qtd_inicial": 1, "foto_origem": "F43 (WhatsApp Image 2026-11-27 at 15.44.06 (2).jpeg) | também: F57", "revisao": "OK", "observacoes": "Confirmado: F43, F57 e o freezer ao fundo da F46 são o mesmo aparelho."},
-  {"codigo": "TF-058", "nome": "Bancada de inox com prateleira", "categoria": "Equipamentos de cozinha", "descricao": "Mesa de trabalho em inox com prateleira inferior.", "qtd_inicial": 1, "foto_origem": "F46 (WhatsApp Image 2026-11-27 at 15.44.07 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-059", "nome": "Balança eletrônica Interbras", "categoria": "Equipamentos de cozinha", "descricao": "Balança eletrônica comercial Interbras com visor de peso, preço e total e teclado numérico. Prato com desgaste na pintura.", "qtd_inicial": 1, "foto_origem": "F17 (WhatsApp Image 2026-11-27 at 15.44.00 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-060", "nome": "Balança Hario para café", "categoria": "Equipamentos de cafeteria", "descricao": "Balança digital Hario com timer e tara, capacidade de 2 kg segundo a etiqueta. Ideal para métodos filtrados.", "qtd_inicial": 1, "foto_origem": "F18 (WhatsApp Image 2026-11-27 at 15.44.00 (2).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-061", "nome": "Máquina de gelo de bancada", "categoria": "Equipamentos de cafeteria", "descricao": "Máquina de fazer gelo de bancada com tampa transparente e pá.", "qtd_inicial": 1, "foto_origem": "F10 (WhatsApp Image 2026-11-27 at 15.43.58 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-062", "nome": "Chaleira elétrica de inox", "categoria": "Equipamentos de cafeteria", "descricao": "Chaleira elétrica de inox com alça preta e base.", "qtd_inicial": 1, "foto_origem": "F49 (WhatsApp Image 2026-11-27 at 15.44.08 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-063", "nome": "Geladeira Midea duas portas", "categoria": "Eletrodomésticos", "descricao": "Geladeira Midea branca de duas portas.", "qtd_inicial": 1, "foto_origem": "F38 (WhatsApp Image 2026-11-27 at 15.44.05 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-064", "nome": "Refrigerador vertical Consul", "categoria": "Eletrodomésticos", "descricao": "Refrigerador vertical Consul branco de uma porta.", "qtd_inicial": 1, "foto_origem": "F38 (WhatsApp Image 2026-11-27 at 15.44.05 (1).jpeg)", "revisao": "Pendente", "motivo_revisao": "Confirmar se é freezer ou geladeira (está ao lado da Midea na F38)."},
-  {"codigo": "TF-065", "nome": "Geladeira retrô turquesa Consul", "categoria": "Eletrodomésticos", "descricao": "Geladeira Consul antiga de uma porta na cor turquesa, com adesivo decorativo.", "qtd_inicial": 1, "foto_origem": "F47 (WhatsApp Image 2026-11-27 at 15.44.07 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-066", "nome": "Micro-ondas branco", "categoria": "Eletrodomésticos", "descricao": "Forno micro-ondas branco com painel digital.", "qtd_inicial": 1, "foto_origem": "F12 (WhatsApp Image 2026-11-27 at 15.43.59.jpeg)", "revisao": "OK"},
-  {"codigo": "TF-067", "nome": "Batedeira Mondial Prática 400W", "categoria": "Eletrodomésticos", "descricao": "Batedeira Mondial Prática 400W vermelha, com base.", "qtd_inicial": 1, "foto_origem": "F22 (WhatsApp Image 2026-11-27 at 15.44.01 (1).jpeg)", "revisao": "Pendente", "motivo_revisao": "A tigela não aparece na foto: confirmar se acompanha."},
-  {"codigo": "TF-068", "nome": "Grill sanduicheira Philco", "categoria": "Eletrodomésticos", "descricao": "Grill e sanduicheira elétrica Philco com tampa em metal escovado.", "qtd_inicial": 1, "foto_origem": "F28 (WhatsApp Image 2026-11-27 at 15.44.02 (3).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-069", "nome": "Liquidificador com copo de vidro", "categoria": "Eletrodomésticos", "descricao": "Liquidificador com copo de vidro e base preta.", "qtd_inicial": 1, "foto_origem": "F30 (WhatsApp Image 2026-11-27 at 15.44.03 (1).jpeg)", "revisao": "OK"},
-  {"codigo": "TF-070", "nome": "Lote de panelas e frigideiras", "categoria": "Utensílios", "descricao": "Lote de panelas e frigideiras.", "qtd_inicial": 1, "foto_origem": "F35 (WhatsApp Image 2026-11-27 at 15.44.04 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece embaixo do fogão (F35). Confirmar se entra na venda, se vai em lote e quantas peças."},
-  {"codigo": "TF-071", "nome": "Taças e copos do bar", "categoria": "Utensílios", "descricao": "Taças e copos de vidro.", "qtd_inicial": 1, "foto_origem": "F44 (WhatsApp Image 2026-11-27 at 15.44.07.jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparecem ao fundo da F44. Confirmar se entram na venda e quantidades."},
-  {"codigo": "TF-072", "nome": "Estante de aço", "categoria": "Prateleiras e estantes", "descricao": "Estante de aço com prateleiras.", "qtd_inicial": 1, "foto_origem": "F38 (WhatsApp Image 2026-11-27 at 15.44.05 (1).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece cheia de mantimentos ao lado da geladeira (F38). Confirmar se está à venda e tirar foto vazia."},
-  {"codigo": "TF-073", "nome": "Mesa de centro turquesa", "categoria": "Mesas", "descricao": "Mesa de centro baixa pintada em turquesa.", "qtd_inicial": 1, "foto_origem": "F19 (WhatsApp Image 2026-11-27 at 15.44.00 (3).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece só ao fundo (F19, F41 e F60 a F62). Tirar foto individual."},
-  {"codigo": "TF-074", "nome": "Tapete kilim", "categoria": "Decoração", "descricao": "Tapete estilo kilim com desenhos geométricos coloridos.", "qtd_inicial": 1, "foto_origem": "F60 (WhatsApp Image 2026-11-27 at 15.44.11.jpeg)", "revisao": "Pendente", "motivo_revisao": "Há pelo menos 3 tapetes kilim diferentes ao fundo (F19, F41, F60 a F62). Confirmar quantos e fotografar cada um aberto."},
-  {"codigo": "TF-075", "nome": "Tapete claro estampado", "categoria": "Decoração", "descricao": "Tapete claro com estampa geométrica.", "qtd_inicial": 1, "foto_origem": "F40 (WhatsApp Image 2026-11-27 at 15.44.05 (3).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece ao fundo (F14, F24, F40). Confirmar se está à venda e tirar foto aberto."},
-  {"codigo": "TF-076", "nome": "Cadeira concha com base giratória", "categoria": "Cadeiras", "descricao": "Cadeira de concha com base metálica giratória.", "qtd_inicial": 1, "foto_origem": "F19 (WhatsApp Image 2026-11-27 at 15.44.00 (3).jpeg)", "revisao": "Pendente", "motivo_revisao": "Mesma cadeira que aparece ao fundo da F24 (confirmado). Aguardando foto melhor para confirmar cor e estado."},
-  {"codigo": "TF-077", "nome": "Estátua de Buda", "categoria": "Decoração", "descricao": "Estátua decorativa de Buda.", "qtd_inicial": 1, "foto_origem": "F14 (WhatsApp Image 2026-11-27 at 15.43.59 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece só ao fundo da F14. Confirmar se está à venda e tirar foto."},
-  {"codigo": "TF-078", "nome": "Pendente verde", "categoria": "Luminárias", "descricao": "Luminária pendente verde.", "qtd_inicial": 1, "foto_origem": "F55 (WhatsApp Image 2026-11-27 at 15.44.09 (3).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece só ao fundo da F55. Tirar foto individual."},
-  {"codigo": "TF-079", "nome": "Quadros pequenos de paisagem", "categoria": "Quadros", "descricao": "Pinturas pequenas de paisagem com mar.", "qtd_inicial": 2, "foto_origem": "F11 (WhatsApp Image 2026-11-27 at 15.43.58 (2).jpeg) | também: F11", "revisao": "Pendente", "motivo_revisao": "Duas telas pequenas na parede vermelha da F11, diferentes das três da F08. Confirmar e fotografar de frente."},
-  {"codigo": "TF-080", "nome": "Quadro colorido com barcos", "categoria": "Quadros", "descricao": "Quadro colorido com barcos e casas, moldura clara.", "qtd_inicial": 1, "foto_origem": "F27 (WhatsApp Image 2026-11-27 at 15.44.02 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece ao fundo da F27. Tirar foto de frente."},
-  {"codigo": "TF-081", "nome": "Fotografia preto e branco emoldurada", "categoria": "Quadros", "descricao": "Fotografia em preto e branco com moldura escura.", "qtd_inicial": 1, "foto_origem": "F27 (WhatsApp Image 2026-11-27 at 15.44.02 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece ao fundo da F27. Tirar foto de frente."},
-  {"codigo": "TF-082", "nome": "Outros quadros e fotos emoldurados", "categoria": "Quadros", "descricao": "Quadros e fotos emoldurados diversos.", "qtd_inicial": 1, "foto_origem": "F50 (WhatsApp Image 2026-11-27 at 15.44.08 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Há vários quadros ao fundo da F09, F13, F39 e F50. Confirmar quais estão à venda e fotografar cada um."},
-  {"codigo": "TF-083", "nome": "Caixa de som de parede", "categoria": "Eletrodomésticos", "descricao": "Caixa de som preta instalada na parede.", "qtd_inicial": 1, "foto_origem": "F27 (WhatsApp Image 2026-11-27 at 15.44.02 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece no canto da F27. Confirmar se está à venda, quantas são e se há amplificador."},
-  {"codigo": "TF-084", "nome": "Mesa carretel de madeira", "categoria": "Mesas", "descricao": "Carretel de madeira usado como mesa.", "qtd_inicial": 1, "foto_origem": "F02 (WhatsApp Image 2026-11-27 at 15.34.23.jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece embaixo da planta na F02. Confirmar se está à venda e tirar foto sem a planta."},
-  {"codigo": "TF-085", "nome": "Lanterna decorativa", "categoria": "Luminárias", "descricao": "Lanterna decorativa de metal e vidro.", "qtd_inicial": 1, "foto_origem": "F02 (WhatsApp Image 2026-11-27 at 15.34.23.jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece pendurada no poste da F02. Confirmar se está à venda."},
-  {"codigo": "TF-086", "nome": "Banqueta preta com base cromada", "categoria": "Bancos", "descricao": "Banqueta com assento preto e base cromada.", "qtd_inicial": 1, "foto_origem": "F46 (WhatsApp Image 2026-11-27 at 15.44.07 (2).jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece ao fundo da F46. Tirar foto individual."},
-  {"codigo": "TF-087", "nome": "Cadeira de vime", "categoria": "Cadeiras", "descricao": "Cadeira de vime.", "qtd_inicial": 1, "foto_origem": "F01 (WhatsApp Image 2026-11-27 at 15.34.22.jpeg)", "revisao": "Pendente", "motivo_revisao": "Aparece cortada na borda da F01. Tirar foto individual."}
-];
 
 /* ============================================================
  *  IMPORTAÇÃO
