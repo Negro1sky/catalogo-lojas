@@ -9,7 +9,7 @@ Cada loja instala o sistema na **própria conta Google**. A planilha, as fotos, 
 - `casca/Codigo.gs` é o único arquivo que vai no projeto do Apps Script da loja. Ele quase nunca muda.
 - A casca baixa daqui os arquivos de `sistema/` (servidor, painel e site), confere e guarda no Drive da loja.
 - A loja atualiza quando quiser: no painel, em **Ajustes > Sistema**, ou na planilha, em **Catálogo > Atualizar o sistema**. Dá para voltar para a versão anterior.
-- `versoes.json` lista as versões publicadas. Cada versão aponta para uma tag (`ref`), então o código de uma versão nunca muda depois de publicado.
+- `versoes.json` lista as versões publicadas. Cada versão aponta para um commit (`ref`), então o código de uma versão nunca muda depois de publicado.
 
 A atualização só baixa código. Nenhum dado da loja é enviado para fora.
 

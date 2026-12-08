@@ -3,7 +3,7 @@
   "versoes": [
     {
       "versao": "2.1.0",
-      "ref": "v2.1.0",
+      "ref": "c6e3234c8a5f35d1dc8e960a5a1e08f7539b4e1f",
       "data": "2026-12-08",
       "casca_minima": "1.0",
       "notas": "Primeira versão com atualização pelo painel (Ajustes > Sistema). Cadastro de item um por um, regra dos vendidos em Ajustes e Entrada de itens para o cadastro em lote."
