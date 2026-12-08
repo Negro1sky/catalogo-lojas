@@ -1,5 +1,5 @@
 {
-  "atual": "2.3.1",
+  "atual": "2.4.0",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -35,6 +35,13 @@
       "data": "2026-12-08",
       "casca_minima": "1.0",
       "notas": "O cartão de cadastro em Ajustes virou Cadastro feito pela equipe: fica fechado e discreto no fim da página, com o compartilhamento da pasta de entrada e a ficha da loja."
+    },
+    {
+      "versao": "2.4.0",
+      "ref": "b3fcb58b10bdbcf1dddd0070771fc491817e175b",
+      "data": "2026-12-08",
+      "casca_minima": "1.0",
+      "notas": "Como vende: preço por peça, conjunto, lote com valores por peça (com a partir de) ou sob consulta. Medidas e época nos itens. Categorias e estados pensados para antiquários nas lojas novas."
     }
   ]
 }
