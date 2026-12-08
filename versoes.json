@@ -1,5 +1,5 @@
 {
-  "atual": "2.3.0",
+  "atual": "2.3.1",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -28,6 +28,13 @@
       "data": "2026-12-08",
       "casca_minima": "1.0",
       "notas": "Novo cartão em Ajustes, Cadastro feito pela gente: compartilha a pasta de entrada com o e-mail de quem faz o cadastro e copia a ficha da loja para mandar pelo WhatsApp."
+    },
+    {
+      "versao": "2.3.1",
+      "ref": "7a102e5f03e555ce4e4a30d47615e08dea0addae",
+      "data": "2026-12-08",
+      "casca_minima": "1.0",
+      "notas": "O cartão de cadastro em Ajustes virou Cadastro feito pela equipe: fica fechado e discreto no fim da página, com o compartilhamento da pasta de entrada e a ficha da loja."
     }
   ]
 }
