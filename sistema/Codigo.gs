@@ -21,8 +21,8 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.2.0'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.2.0'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.2.1'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.2.1'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
