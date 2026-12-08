@@ -1,5 +1,5 @@
 {
-  "atual": "2.2.0",
+  "atual": "2.2.1",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -14,6 +14,13 @@
       "data": "2026-12-08",
       "casca_minima": "1.0",
       "notas": "Modelo limpo para lojas novas: a configuração pede o nome da loja, os códigos usam as iniciais do nome e nada da Typica vem de fábrica. Guia e testes do sistema no repositório."
+    },
+    {
+      "versao": "2.2.1",
+      "ref": "15ccf9ce6300e908edfc918d7043f94f598c9716",
+      "data": "2026-12-08",
+      "casca_minima": "1.0",
+      "notas": "Texto do botão Copiar instruções do projeto atualizado: a pasta de entrada fica no Drive da loja, compartilhada com quem faz o cadastro."
     }
   ]
 }
