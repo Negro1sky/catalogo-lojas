@@ -133,10 +133,26 @@ var ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function $(s, r) { return (r || document).querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function brl(n) { return FMT.format(Number(n) || 0); }
-function precoTxt(p, cada) { return p.aCombinar ? 'Valores por peça' : brl(p.preco) + (cada && p.disponivel > 1 ? ' cada' : ''); }
-function precoHtml(p, riscado) { return p.aCombinar ? '<div class="preco combinar">Valores por peça</div>' : '<div class="preco"' + (riscado ? ' style="color:var(--mut);text-decoration:line-through"' : '') + '>' + brl(p.preco) + (p.disponivel > 1 ? ' <small>cada</small>' : '') + '</div>'; }
+function precoTxt(p, cada) {
+  if (p.modo === 'consulta') return 'Preço sob consulta';
+  if (p.aCombinar) return 'Valores por peça' + (p.aPartir > 0 ? ', a partir de ' + brl(p.aPartir) : '');
+  return brl(p.preco) + (p.modo === 'conjunto' ? ' o conjunto' : (cada && p.disponivel > 1 ? ' cada' : ''));
+}
+function precoHtml(p, riscado) {
+  if (p.modo === 'consulta') return '<div class="preco combinar">Preço sob consulta</div>';
+  if (p.aCombinar) return '<div class="preco combinar">Valores por peça' + (p.aPartir > 0 ? ' <small>a partir de ' + brl(p.aPartir) + '</small>' : '') + '</div>';
+  return '<div class="preco"' + (riscado ? ' style="color:var(--mut);text-decoration:line-through"' : '') + '>' + brl(p.preco) + (p.modo !== 'conjunto' && p.disponivel > 1 ? ' <small>cada</small>' : '') + '</div>';
+}
+/* Quantidade e tipo da peça: conjunto, várias unidades, lote ou peça única. */
+function qtdTxt(p, longo) {
+  if (p.modo === 'conjunto') return (p.pecas > 1 ? 'Conjunto com ' + p.pecas + ' peças' : 'Conjunto') + (p.disponivel > 1 ? ' · ' + p.disponivel + ' conjuntos' : '');
+  if (p.disponivel > 1) return p.disponivel + (longo ? ' unidades disponíveis' : ' disponíveis');
+  if (p.modo === 'lote') return longo ? 'Lote com peças de valores diferentes' : 'Lote';
+  return 'Peça única';
+}
+function semPrecoTxt(p) { return p.modo === 'consulta' ? 'preço sob consulta' : 'valores por peça'; }
 function qtdACombinar() { return Object.keys(st.sel).filter(function (c) { var p = prod(c); return p && p.aCombinar && st.sel[c]; }).length; }
-function notaACombinar(n) { return n ? (n === 1 ? '+ 1 item com valores por peça' : '+ ' + n + ' itens com valores por peça') : ''; }
+function notaACombinar(n) { return n ? (n === 1 ? '+ 1 item com valor a combinar' : '+ ' + n + ' itens com valor a combinar') : ''; }
 function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 function fotoUrl(ref, w) { ref = String(ref || '').trim(); if (!ref) return ''; if (/^(https?:|data:)/i.test(ref)) return ref; return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(ref) + '&sz=w' + (w || 800); }
 /* Se todos os produtos do combo têm uma mesma foto (principal ou extra), o combo usa essa foto sozinha. */
@@ -160,7 +176,12 @@ function prod(cod) { for (var i = 0; i < D.produtos.length; i++) if (D.produtos[
 function whats() { return String(D.config.whatsapp || ''); }
 function wa(texto) { return 'https://wa.me/' + whats() + '?text=' + encodeURIComponent(texto); }
 function linkProduto(cod) { var u = D.config.url || ''; return u ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'p=' + encodeURIComponent(cod) : ''; }
-function msgInteresse(p) { var l = linkProduto(p.codigo); return 'Olá! Vi no catálogo e tenho interesse no item *' + p.codigo + ' - ' + p.nome + '* (' + (p.aCombinar ? 'valores por peça' : precoTxt(p, true)) + '). Ainda está disponível?' + (p.aCombinar ? ' Queria saber o valor das peças.' : '') + (l ? '\n' + l : ''); }
+function msgInteresse(p) {
+  var l = linkProduto(p.codigo);
+  if (p.modo === 'consulta') return 'Olá! Vi no catálogo o item *' + p.codigo + ' - ' + p.nome + '*. Qual é o preço? Ainda está disponível?' + (l ? '\n' + l : '');
+  return 'Olá! Vi no catálogo e tenho interesse no item *' + p.codigo + ' - ' + p.nome + '* (' + (p.aCombinar ? 'valores por peça' : precoTxt(p, true)) + '). Ainda está disponível?' + (p.aCombinar ? ' Queria saber o valor das peças.' : '') + (l ? '\n' + l : '');
+}
+function rotuloInteresse(p) { return p.modo === 'consulta' ? 'Perguntar o preço' : 'Tenho interesse'; }
 function aviso(t) { var a = document.createElement('div'); a.className = 'aviso'; a.setAttribute('role', 'status'); a.textContent = t; document.body.appendChild(a); setTimeout(function () { a.remove(); }, 4200); }
 function salvarSel() { try { localStorage.setItem(CHAVE, JSON.stringify(st.sel)); localStorage.setItem(CHAVE_CMB, JSON.stringify(st.cmb)); } catch (e) { } }
 function lerSel() {
@@ -287,18 +308,18 @@ function card(p) {
   var no = !!st.sel[p.codigo], fim = acabou(p);
   return '<article class="card' + (fim ? ' esgotado' : '') + '"><button class="foto" data-det="' + esc(p.codigo) + '" aria-label="Ver detalhes de ' + esc(p.nome) + '">' + img(p.foto, 600, p.nome) + '<span class="cod">' + esc(p.codigo) + '</span>' + seloFim(p) + '</button>' +
     '<div class="cb"><h3 class="nome" data-det="' + esc(p.codigo) + '">' + esc(p.nome) + '</h3>' +
-    '<div class="meta">' + [p.estado ? 'Estado: ' + esc(p.estado) : '', fim ? '' : (p.disponivel > 1 ? p.disponivel + ' disponíveis' : (p.aCombinar ? 'Lote' : 'Peça única'))].filter(Boolean).join(' · ') + '</div>' +
+    '<div class="meta">' + [p.estado ? 'Estado: ' + esc(p.estado) : '', p.epoca ? esc(p.epoca) : '', fim ? '' : esc(qtdTxt(p))].filter(Boolean).join(' · ') + '</div>' +
     notaInteresse([p.codigo], !fim) +
     (p.descricao ? '<div class="meta desc">' + esc(p.descricao.length > 110 ? p.descricao.slice(0, 107) + '…' : p.descricao) + '</div>' : '') +
     precoHtml(p) +
     (fim ? '<div class="acoes" style="grid-template-columns:1fr"><span class="btn fim">' + rotuloFim(p) + '</span></div></div></article>'
-      : '<div class="acoes"' + (whats() ? '' : ' style="grid-template-columns:1fr"') + '>' + (whats() ? btnInteresse(msgInteresse(p), 'Tenho interesse') : '') +
+      : '<div class="acoes"' + (whats() ? '' : ' style="grid-template-columns:1fr"') + '>' + (whats() ? btnInteresse(msgInteresse(p), rotuloInteresse(p)) : '') +
     '<button class="btn sec" data-sel="' + esc(p.codigo) + '" aria-pressed="' + no + '">' + (no ? 'No carrinho ✓' : '+ Carrinho') + '</button></div></div></article>');
 }
 function render() {
   var q = norm(st.busca.trim());
   var aba = abaAtual(), soCombos = st.aba === '__combos';
-  var lista = D.produtos.filter(function (p) { return (!st.cat || p.categoria === st.cat) && (!aba || aba.itens.indexOf(p.codigo) >= 0) && (!q || norm(p.codigo + ' ' + p.nome + ' ' + p.descricao).indexOf(q) >= 0); });
+  var lista = D.produtos.filter(function (p) { return (!st.cat || p.categoria === st.cat) && (!aba || aba.itens.indexOf(p.codigo) >= 0) && (!q || norm(p.codigo + ' ' + p.nome + ' ' + p.descricao + ' ' + (p.epoca || '')).indexOf(q) >= 0); });
   if (aba) lista.sort(function (a, b) { return ((a.disponivel > 0 ? 0 : 1) - (b.disponivel > 0 ? 0 : 1)) || (aba.itens.indexOf(a.codigo) - aba.itens.indexOf(b.codigo)); });
   var h = '';
   if (D.erro) h += '<p class="vazio">' + esc(D.erro) + '</p>';
@@ -359,10 +380,11 @@ function abrirDetalhe(cod) {
     (fotos.length > 1 ? '<div class="pontos">' + fotos.map(function (_, i) { return '<button data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Foto ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
     '<div class="det"><span class="meta">' + esc(p.codigo) + ' · ' + esc(p.categoria) + '</span><h2>' + esc(p.nome) + '</h2>' +
     (p.descricao ? '<p style="margin:0">' + esc(p.descricao) + '</p>' : '') +
-    '<div class="meta">' + [p.estado ? 'Estado: ' + esc(p.estado) : '', acabou(p) ? '' : (p.disponivel > 1 ? p.disponivel + ' unidades disponíveis' : (p.aCombinar ? 'Lote com peças de valores diferentes' : 'Peça única'))].filter(Boolean).join(' · ') + '</div>' +
+    '<div class="meta">' + [p.estado ? 'Estado: ' + esc(p.estado) : '', acabou(p) ? '' : esc(qtdTxt(p, true))].filter(Boolean).join(' · ') + '</div>' +
+    (p.medidas || p.epoca ? '<div class="meta">' + [p.medidas ? 'Medidas: ' + esc(p.medidas) : '', p.epoca ? 'Época: ' + esc(p.epoca) : ''].filter(Boolean).join(' · ') + '</div>' : '') +
     precoHtml(p, acabou(p)) +
     (acabou(p) ? '<span class="btn fim">' + rotuloFim(p) + '</span>' :
-    notaInteresse([p.codigo], true) + (whats() ? btnInteresse(msgInteresse(p), 'Tenho interesse') : '') +
+    notaInteresse([p.codigo], true) + (whats() ? btnInteresse(msgInteresse(p), rotuloInteresse(p)) : '') +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (p.disponivel > 1 ? '<span class="passo"><button data-q="-1" aria-label="Menos">−</button><span id="dq">' + q + '</span><button data-q="1" aria-label="Mais">+</button></span>' : '') +
     '<button class="btn sec" id="d-sel" aria-pressed="' + !!st.sel[cod] + '" style="flex:1">' + (st.sel[cod] ? 'Atualizar carrinho' : '+ Adicionar ao carrinho') + '</button></div>') +
     (linkProduto(cod) ? '<button class="btn sec" id="d-link">Copiar link deste item</button>' : '') + '</div>');
@@ -482,7 +504,7 @@ function abrirOrcamento() {
     if (form.erro) { atualizar(); return; }
     form.enviando = true; atualizar();
     var linhasFinais = Object.keys(st.cmb).map(function (id) { var c = combo(id); return c ? '<div class="meta">Combo ' + esc(c.nome) + ' · ' + brl(c.preco) + '</div>' : ''; }).join('') +
-      Object.keys(st.sel).map(function (c) { var p = prod(c); return p ? '<div class="meta">' + st.sel[c] + '× ' + esc(p.codigo) + ' ' + esc(p.nome) + ' · ' + (p.aCombinar ? 'valores por peça' : brl(p.preco * st.sel[c])) + '</div>' : ''; }).join('');
+      Object.keys(st.sel).map(function (c) { var p = prod(c); return p ? '<div class="meta">' + st.sel[c] + '× ' + esc(p.codigo) + ' ' + esc(p.nome) + ' · ' + (p.aCombinar ? semPrecoTxt(p) : brl(p.preco * st.sel[c])) + '</div>' : ''; }).join('');
     var combinarFinal = qtdACombinar();
     var dados = { nome: form.nome, whatsapp: form.whatsapp, dia: form.dia, horario: form.horario, observacao: form.observacao,
       site: (f.querySelector('#fc-site') || {}).value || '',
@@ -503,7 +525,7 @@ function abrirOrcamento() {
 }
 function msgOrc() {
   var tot = 0, l = Object.keys(st.cmb).map(function (id) { var c = combo(id); if (!c) return ''; tot += c.preco; return '• Combo ' + c.nome + ' (' + brl(c.preco) + ')'; }).filter(Boolean)
-    .concat(Object.keys(st.sel).map(function (c) { var p = prod(c); if (!p) return ''; if (!p.aCombinar) tot += p.preco * st.sel[c]; return '• ' + st.sel[c] + '× ' + p.codigo + ' ' + p.nome + ' (' + (p.aCombinar ? 'valores por peça' : brl(p.preco) + (st.sel[c] > 1 ? ' cada' : '')) + ')'; }).filter(Boolean));
+    .concat(Object.keys(st.sel).map(function (c) { var p = prod(c); if (!p) return ''; if (!p.aCombinar) tot += p.preco * st.sel[c]; return '• ' + st.sel[c] + '× ' + p.codigo + ' ' + p.nome + ' (' + (p.aCombinar ? semPrecoTxt(p) : brl(p.preco) + (p.modo === 'conjunto' ? ' o conjunto' : (st.sel[c] > 1 ? ' cada' : ''))) + ')'; }).filter(Boolean));
   return 'Olá! Quero um orçamento para levar estes itens do catálogo:\n' + l.join('\n') + '\n\nTotal anunciado: ' + brl(tot) + (qtdACombinar() ? ' ' + notaACombinar(qtdACombinar()) : '') + '\nVocês fazem um valor especial para o conjunto?';
 }
 

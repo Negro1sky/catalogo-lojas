@@ -471,15 +471,15 @@ t('chave fica nas propriedades do script, nunca no painel', () => {
 });
 t('Gemini: lê a foto, preenche o item pendente e respeita as listas', () => {
   amb.estado.iaChamadas = [];
-  amb.estado.iaFetch = (url, opts) => ({ codigo: 200, corpo: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ nome: 'Jogo de 6 copos de vidro canelado', descricao: 'Copos de vidro transparente — canelados, sem lascas visíveis.', categoria: 'utensílios', estado: 'Muito bom', quantidade: 6, duvidas: 'Conferir se todos estão sem trincas.' }) }] } }] }) });
+  amb.estado.iaFetch = (url, opts) => ({ codigo: 200, corpo: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ nome: 'Jogo de 6 copos de vidro canelado', descricao: 'Copos de vidro transparente — canelados, sem lascas visíveis.', categoria: 'cristais e vidros', estado: 'Muito bom', quantidade: 6, duvidas: 'Conferir se todos estão sem trincas.' }) }] } }] }) });
   const r = rodar(S7, 'api', token, 'sugerirComIA', { codigo: global.codFoto, aplicar: true, imagens: [JPG], semDados: true });
   assert.strictEqual(r.aplicou, true);
   const ch = amb.estado.iaChamadas[0], corpo = JSON.parse(ch.opts.payload);
   assert.ok(/models\/gemini-flash-latest:generateContent$/.test(ch.url)); assert.strictEqual(ch.opts.headers['x-goog-api-key'], 'AIzaSyTESTE_chave_de_teste_1234');
   assert.strictEqual(corpo.contents[0].parts[0].inline_data.mime_type, 'image/jpeg'); assert.strictEqual(corpo.generationConfig.responseMimeType, 'application/json');
-  assert.ok(/Utensílios/.test(corpo.contents[0].parts[1].text) && /Muito bom/.test(corpo.contents[0].parts[1].text));
+  assert.ok(/Louças e porcelanas/.test(corpo.contents[0].parts[1].text) && /Muito bom/.test(corpo.contents[0].parts[1].text));
   const p = rodar(S7, 'api', token, 'carregar').dados.produtos.find(x => x.codigo === global.codFoto);
-  assert.strictEqual(p.nome, 'Jogo de 6 copos de vidro canelado'); assert.strictEqual(p.categoria, 'Utensílios'); assert.strictEqual(p.estado, 'Muito bom');
+  assert.strictEqual(p.nome, 'Jogo de 6 copos de vidro canelado'); assert.strictEqual(p.categoria, 'Cristais e vidros'); assert.strictEqual(p.estado, 'Muito bom');
   assert.strictEqual(p.qtd_inicial, 6); assert.ok(!/—/.test(p.descricao)); assert.ok(/Conferir se todos/.test(p.motivo_revisao)); assert.strictEqual(p.revisao, 'Pendente');
 });
 t('Claude: mesmo fluxo, lendo a foto salva no Drive', () => {
@@ -577,7 +577,7 @@ t('ChatGPT: formato da chamada e leitura da resposta', () => {
 });
 t('jeito fácil: pedido pronto com os códigos e regras da loja', () => {
   const r = rodar(S7, 'api', token, 'promptManual', { codigos: ['tf-982', 'TF 983'], folhas: 1 });
-  assert.ok(/TF-982, TF-983/.test(r.prompt)); assert.ok(/uma folha de fotos/.test(r.prompt)); assert.ok(/Utensílios/.test(r.prompt)); assert.ok(/"codigo": "TF-982"/.test(r.prompt));
+  assert.ok(/TF-982, TF-983/.test(r.prompt)); assert.ok(/uma folha de fotos/.test(r.prompt)); assert.ok(/Louças e porcelanas/.test(r.prompt)); assert.ok(/"codigo": "TF-982"/.test(r.prompt));
 });
 t('jeito fácil: resposta colada preenche os itens em Revisão', () => {
   const a = rodar(S7, 'api', token, 'criarItemFoto', { dataUrl: JPG, nomeArquivo: 'a.jpg', semDados: true }).codigo;

@@ -70,6 +70,16 @@ Números de versão: último número para ajustes e correções (2.2.0 para 2.2.
 
 Observação: este ambiente não deixa enviar tags para o GitHub. Por isso a versão aponta para o commit, não para uma tag. Não tente enviar tags.
 
+## Como vende (preço)
+
+Cada item tem um jeito de vender (`comoVende_(p)` no servidor, `comoVende(p)` no painel, `p.modo` no site):
+- `unidade`: preço por peça (padrão).
+- `conjunto`: preço do conjunto, vende junto; `pecas_conjunto` diz quantas peças tem.
+- `lote`: peças de valores diferentes; o site mostra "Valores por peça" e, se houver, `preco_a_partir`.
+- `consulta`: o site mostra "Preço sob consulta" e o botão "Perguntar o preço".
+
+Guardado assim (compatível com lojas antigas): `lote` e `consulta` usam `preco_a_combinar = true` (sem preço fixo, preço da venda começa em zero); a coluna `modo_preco` guarda `conjunto` ou `consulta`. Para mudar, mande `como_vende` em `salvarProduto` (o servidor acerta as duas colunas em `aplicarCamposProduto_`). Itens também têm `medidas` e `epoca` (texto opcional).
+
 ## Mapa rápido do código
 
 - `sistema/Codigo.gs`: `doGet` (site e painel), `api` → `executarAcao_` (todas as ações do painel), `dadosAdmin_` (o que o painel recebe), `catalogoPublico_` (o que o site recebe, só campos públicos), `configurar_` e `menu...` (planilha), `importarEntrada_` (Entrada de itens), pagamentos (`calcPagamento_`), IA (`chamarIA_`).

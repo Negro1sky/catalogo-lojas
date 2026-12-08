@@ -42,7 +42,8 @@ var ABA = {
 
 var COLUNAS = {
   Produtos: ['codigo', 'nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'preco_ideal', 'preco_minimo', 'preco_anunciado',
-    'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'criado_em', 'atualizado_em', 'preco_a_combinar', 'site_vendido'],
+    'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'criado_em', 'atualizado_em', 'preco_a_combinar', 'site_vendido',
+    'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca'],
   Vendas: ['id', 'data', 'tipo', 'combo_nome', 'status', 'comprador', 'contato', 'valor_total', 'valor_recebido', 'reservado_ate',
     'data_venda', 'data_entrega', 'observacoes', 'motivo_cancelamento', 'registrado_por', 'atualizado_em', 'forma_pagamento', 'canal', 'parcelas', 'valor_cobrado', 'taxa_cartao'],
   ItensVenda: ['venda_id', 'codigo', 'quantidade', 'preco_ideal_un', 'preco_minimo_un', 'preco_anunciado_un', 'valor_linha'],
@@ -70,8 +71,8 @@ var CONFIG_PADRAO = [
   ['local_retirada', '', 'Endereço e horários de retirada.'],
   ['rodape_catalogo', 'Itens usados, vendidos no estado em que se encontram. Retirada combinada pelo WhatsApp.', 'Aviso no fim do catálogo.'],
   ['prefixo_codigo', '', 'Prefixo dos códigos novos (ex.: AA gera AA-001). Vazio: iniciais do nome da loja.'],
-  ['categorias', 'Mesas\nCadeiras\nPoltronas e sofás\nBancos\nLuminárias\nQuadros\nEspelhos\nPlantas e vasos\nPrateleiras e estantes\nEquipamentos de cozinha\nEquipamentos de cafeteria\nEletrodomésticos\nUtensílios\nDecoração\nOutros', 'Uma categoria por linha, na ordem do catálogo.'],
-  ['estados', 'Como novo\nMuito bom\nBom\nRegular\nPrecisa de reparo', 'Estados de conservação, um por linha.'],
+  ['categorias', 'Móveis\nIluminação\nLouças e porcelanas\nCristais e vidros\nPrataria e metais\nQuadros e arte\nArte sacra\nEspelhos e decoração\nRelógios\nTapetes e têxteis\nLivros, discos e papel\nRádios, vitrolas e câmeras\nBrinquedos e colecionáveis\nOutros', 'Uma categoria por linha, na ordem do catálogo.'],
+  ['estados', 'Excelente\nMuito bom\nBom, com marcas do tempo\nRestaurado\nPara restaurar', 'Estados de conservação, um por linha.'],
   ['validade_reserva_dias', '3', 'Dias padrão de validade de uma reserva.'],
   ['url_catalogo', '', 'Deixe em branco para usar o link do app. Preencha só se usar um link encurtado.'],
   ['horario_semana', '11:00-19:00', 'Horário de visitas de segunda a sexta, no formato 11:00-19:00.'],
@@ -118,7 +119,7 @@ function problemasPreco_(p, campos) {
   var a = num_(p.preco_anunciado), m = num_(p.preco_minimo), i = num_(p.preco_ideal), erros = [], avisos = [];
   var cod = p.codigo ? p.codigo + ': ' : '';
   /* "no catálogo sem preço" só trava quando a mudança mexe no anúncio, no "mostrar no catálogo" ou no "valores por peça" (dá para ir preenchendo os preços aos poucos) */
-  var mexeu = !campos || ['preco_anunciado', 'publicar', 'preco_a_combinar'].some(function (k) { return Object.prototype.hasOwnProperty.call(campos, k); });
+  var mexeu = !campos || ['preco_anunciado', 'publicar', 'preco_a_combinar', 'como_vende', 'modo_preco'].some(function (k) { return Object.prototype.hasOwnProperty.call(campos, k); });
   if (p.publicar && !(a > 0) && !p.preco_a_combinar) (mexeu ? erros : avisos).push(cod + '"Mostrar no site" está marcado, mas sem preço o item não aparece. Coloque o preço, marque "Valores por peça" ou desmarque "Mostrar no site".');
   if (a > 0 && m > a) erros.push(cod + 'o mínimo (R$ ' + moeda_(m) + ') está acima do preço anunciado (R$ ' + moeda_(a) + '). Os preços são por unidade.');
   if (m > 0 && i > 0 && i < m) avisos.push(cod + 'o ideal (R$ ' + moeda_(i) + ') está abaixo do mínimo (R$ ' + moeda_(m) + ').');
@@ -208,7 +209,8 @@ function textoPagamentoSite_(cfg) {
 
 var STATUS_VENDA = ['Reservado', 'Vendido', 'Entregue', 'Cancelado'];
 var CAMPOS_PRODUTO = ['nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'preco_ideal', 'preco_minimo', 'preco_anunciado',
-  'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'preco_a_combinar', 'site_vendido'];
+  'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'preco_a_combinar', 'site_vendido',
+  'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca'];
 var CHAVE_CACHE_CATALOGO = 'catalogo_v1';
 var PASTAS = { FOTOS: 'Fotos dos produtos', AMBIENTES: 'Fotos dos ambientes', DIVULGACAO: 'Divulgação', BACKUPS: 'Backups', MARCA: 'Marca da loja' };
 
@@ -457,15 +459,18 @@ function itemDaEntrada_(base, x, porNome, pastaFotos, novos, avisos, n) {
   if (semLink.length) avisos.push('Item ' + n + ' (' + String(x.nome || '').trim() + '): não consegui deixar a foto pública (' + semLink.join(', ') + '). Sem isso ela não aparece no site.');
   if (faltou.length) avisos.push('Item ' + n + ' (' + nome + '): foto não encontrada na Entrada: ' + faltou.join(', ') + '.');
   var preco = r2_(Math.max(0, num_(x.preco !== undefined ? x.preco : x.preco_anunciado)));
-  var porPeca = verdadeiro_(x.valores_por_peca !== undefined ? x.valores_por_peca : x.preco_a_combinar);
+  var modoEnt = String(x.como_vende || '').trim().toLowerCase();
+  if (!modoEnt && verdadeiro_(x.valores_por_peca !== undefined ? x.valores_por_peca : x.preco_a_combinar)) modoEnt = 'lote';
   var querSite = x.publicar === undefined ? true : verdadeiro_(x.publicar);
   var agora = new Date();
   var novo = { codigo: proximoCodigo_(base, novos), qtd_inicial: 1, publicar: false, revisao: 'Pendente', criado_em: agora, atualizado_em: agora };
   aplicarCamposProduto_(novo, {
     nome: nome.slice(0, 120), descricao: limparTextoIA_(x.descricao, 600), categoria: daListaOuTexto_(x.categoria, listaConfig_(base.config.categorias), 60), estado: daListaOuTexto_(x.estado, listaConfig_(base.config.estados), 40),
     qtd_inicial: Math.max(1, Math.round(num_(x.quantidade)) || 1), preco_anunciado: preco, preco_minimo: x.minimo !== undefined ? x.minimo : 0, preco_ideal: x.ideal !== undefined ? x.ideal : 0,
-    preco_a_combinar: porPeca, foto: ids[0] || '', fotos_extras: ids.slice(1).join(','), observacoes: String(x.observacoes || '').slice(0, 500)
+    como_vende: modoEnt || 'unidade', pecas_conjunto: x.pecas_conjunto || 0, preco_a_partir: x.a_partir || 0, medidas: x.medidas || '', epoca: x.epoca || '',
+    foto: ids[0] || '', fotos_extras: ids.slice(1).join(','), observacoes: String(x.observacoes || '').slice(0, 500)
   });
+  var porPeca = !!novo.preco_a_combinar;
   var pronto = querSite && (preco > 0 || porPeca) && ids.length > 0;
   var pr = problemasPreco_(Object.assign({}, novo, { publicar: pronto }));
   if (pr.erros.length) { pronto = false; avisos.push('Item ' + n + ' (' + nome + '): ' + pr.erros.join(' ')); }
@@ -1084,6 +1089,12 @@ function montarBase_(produtos, vendas, itens, combos, config) {
     p.publicar = (p.publicar === '' || p.publicar === null || p.publicar === undefined) ? true : verdadeiro_(p.publicar);
     p.preco_a_combinar = (p.preco_a_combinar === '' || p.preco_a_combinar === null || p.preco_a_combinar === undefined) ? false : verdadeiro_(p.preco_a_combinar);
   p.site_vendido = String(p.site_vendido || '').trim().toLowerCase(); if (p.site_vendido !== 'mostrar' && p.site_vendido !== 'esconder') p.site_vendido = '';
+    normalizarModo_(p);
+    p.pecas_conjunto = Math.max(0, Math.round(num_(p.pecas_conjunto)));
+    p.preco_a_partir = r2_(p.preco_a_partir);
+    p.medidas = String(p.medidas == null ? '' : p.medidas).trim();
+    p.epoca = String(p.epoca == null ? '' : p.epoca).trim();
+    p.como_vende = comoVende_(p);
     p.revisao = /pend/i.test(String(p.revisao || '')) ? 'Pendente' : 'OK';
     p.qtd_reservada = 0; p.qtd_vendida = 0; p.qtd_entregue = 0; p.valor_vendido = 0;
     mapa[p.codigo] = p;
@@ -1336,6 +1347,13 @@ function normalizarAvulsos_(lista) {
 }
 
 /** Iniciais do nome da loja para os códigos: "Antiquário Aurora" vira AA, "Relíquia" vira RE. */
+/** Texto do preço de um item do catálogo público (PDF e mensagens). */
+function precoRotulo_(p) {
+  if (p.modo === 'consulta') return 'Preço sob consulta';
+  if (p.aCombinar) return 'Valores por peça' + (p.aPartir > 0 ? ', a partir de R$ ' + moeda_(p.aPartir) : '');
+  if (p.modo === 'conjunto') return 'R$ ' + moeda_(p.preco) + (p.pecas > 1 ? ' (conjunto com ' + p.pecas + ' peças)' : ' (conjunto)');
+  return 'R$ ' + moeda_(p.preco) + (p.disponivel > 1 ? ' cada' : '');
+}
 function prefixoDoNome_(nome) {
   var limpo = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ');
   var pal = limpo.split(/\s+/).filter(function (w) { return w && ['DE', 'DA', 'DO', 'DAS', 'DOS', 'E', 'A', 'O', 'THE'].indexOf(w) < 0; });
@@ -1476,6 +1494,11 @@ function montarCatalogo_(base, url, tz, urlApp, opcoes) {
         estado: String(p.estado || ''),
         preco: p.preco_a_combinar ? 0 : p.preco_anunciado,
         aCombinar: !!p.preco_a_combinar,
+        modo: comoVende_(p),
+        pecas: p.modo_preco === 'conjunto' ? p.pecas_conjunto : 0,
+        aPartir: comoVende_(p) === 'lote' ? p.preco_a_partir : 0,
+        medidas: String(p.medidas || ''),
+        epoca: String(p.epoca || ''),
         disponivel: p.qtd_disponivel,
         foto: String(p.foto || ''),
         fotos: listaFotos_(p.fotos_extras)
@@ -1543,6 +1566,22 @@ function conferirPrecoImportado_(p, avisos, i) {
   return '';
 }
 
+/* Como a peça é vendida.
+ *   unidade   preço fixo por peça (padrão)
+ *   conjunto  preço do conjunto, vendido junto (pecas_conjunto = quantas peças tem)
+ *   lote      peças de valores diferentes; sem preço no site ("Valores por peça"), opcional "a partir de"
+ *   consulta  sem preço no site ("Preço sob consulta")
+ * lote e consulta usam preco_a_combinar = true (sem preço fixo); modo_preco guarda 'conjunto' ou 'consulta'. */
+function normalizarModo_(p) {
+  var m = String(p.modo_preco || '').trim().toLowerCase();
+  if (m === 'consulta') { p.modo_preco = 'consulta'; p.preco_a_combinar = true; return; }
+  p.modo_preco = (m === 'conjunto' && !p.preco_a_combinar) ? 'conjunto' : '';
+}
+function comoVende_(p) {
+  if (p.modo_preco === 'consulta') return 'consulta';
+  if (p.preco_a_combinar) return 'lote';
+  return p.modo_preco === 'conjunto' ? 'conjunto' : 'unidade';
+}
 function aplicarCamposProduto_(alvo, origem) {
   CAMPOS_PRODUTO.forEach(function (c) {
     if (!Object.prototype.hasOwnProperty.call(origem, c)) return;
@@ -1550,6 +1589,10 @@ function aplicarCamposProduto_(alvo, origem) {
     if (c === 'qtd_inicial') v = Math.max(0, Math.round(num_(v)));
     else if (c === 'preco_a_combinar') v = (v === '' || v === null || v === undefined) ? false : verdadeiro_(v);
     else if (c === 'site_vendido') { v = String(v || '').trim().toLowerCase(); v = v === 'mostrar' || v === 'esconder' ? v : ''; }
+    else if (c === 'modo_preco') v = String(v || '').trim().toLowerCase();
+    else if (c === 'pecas_conjunto') v = Math.max(0, Math.min(9999, Math.round(num_(v))));
+    else if (c === 'medidas') v = limparTextoIA_(v, 80);
+    else if (c === 'epoca') v = limparTextoIA_(v, 60);
     else if (c.indexOf('preco_') === 0) v = r2_(Math.max(0, num_(v)));
     else if (c === 'publicar') v = (v === '' || v === null || v === undefined) ? true : verdadeiro_(v);
     else if (c === 'revisao') v = /pend/i.test(String(v || '')) ? 'Pendente' : 'OK';
@@ -1557,6 +1600,17 @@ function aplicarCamposProduto_(alvo, origem) {
     else v = String(v === null || v === undefined ? '' : v).trim();
     alvo[c] = v;
   });
+  var tem = function (k) { return Object.prototype.hasOwnProperty.call(origem, k); };
+  if (tem('como_vende') || tem('modo_preco')) {
+    var m = String(tem('como_vende') ? origem.como_vende : origem.modo_preco || '').trim().toLowerCase().replace(/\s+/g, '_');
+    if (/^(lote|por_peca|valores_por_peca|a_combinar)$/.test(m)) { alvo.preco_a_combinar = true; alvo.modo_preco = ''; }
+    else if (/^(consulta|sob_consulta)$/.test(m)) { alvo.preco_a_combinar = true; alvo.modo_preco = 'consulta'; }
+    else if (m === 'conjunto') { alvo.preco_a_combinar = false; alvo.modo_preco = 'conjunto'; }
+    else { alvo.preco_a_combinar = false; alvo.modo_preco = ''; }
+  } else if (tem('preco_a_combinar') && !alvo.preco_a_combinar && String(alvo.modo_preco || '').toLowerCase() === 'consulta') {
+    alvo.modo_preco = ''; /* desmarcou "valores por peça": volta a ter preço fixo */
+  }
+  normalizarModo_(alvo);
 }
 
 function salvarProduto_(usuario, d) {
@@ -1864,6 +1918,8 @@ function regrasIA_(cfg) {
     (cats.length ? '- categoria: exatamente uma destas: ' + cats.join('; ') + '.' : '- categoria: uma palavra que agrupe o item.'),
     (ests.length ? '- estado: exatamente um destes, pelo que dá para ver: ' + ests.join('; ') + '.' : '- estado: como novo, bom, regular ou precisa de reparo.'),
     '- quantidade: quantas unidades IGUAIS estão à venda (ex.: 6 copos iguais = 6). Lote de peças diferentes vendido junto = 1.',
+    '- epoca: só se der para dizer com segurança pelo estilo (ex.: "Anos 50", "Art déco"). Sem certeza, deixe vazio.',
+    '- medidas: só se aparecerem na foto (etiqueta, fita métrica). Senão, vazio.',
     '- duvidas: o que o dono precisa conferir (ex.: "confirmar se a lâmpada funciona"). Vazio se não houver.',
     '- Não use travessão nem emojis.'
   ];
@@ -1876,7 +1932,7 @@ function promptIA_(cfg, nFotos) {
   return [apresentacaoIA_(cfg),
     (nFotos > 1 ? 'As fotos são do MESMO item, de ângulos diferentes.' : 'A foto mostra um item (ou um lote de peças vendido junto).'),
     'Responda só com um JSON, sem nenhum texto fora dele, neste formato:',
-    '{"nome": "", "descricao": "", "categoria": "", "estado": "", "quantidade": 1, "duvidas": ""}',
+    '{"nome": "", "descricao": "", "categoria": "", "estado": "", "quantidade": 1, "epoca": "", "medidas": "", "duvidas": ""}',
     'Regras:'].concat(regrasIA_(cfg)).join('\n');
 }
 /** Pedido pronto para colar no ChatGPT, Claude, Gemini... junto com a folha de fotos. */
@@ -1885,7 +1941,7 @@ function promptManual_(cfg, codigos, nFolhas) {
     'Vou mandar ' + (nFolhas > 1 ? nFolhas + ' folhas' : 'uma folha') + ' de fotos. Cada foto tem um código escrito em cima (ex.: ' + codigos[0] + '). Cada código é um item diferente.',
     'Os códigos são: ' + codigos.join(', ') + '.',
     'Para CADA código, olhe a foto e responda com um único bloco de código JSON, sem texto antes ou depois, neste formato:',
-    '[{"codigo": "' + codigos[0] + '", "nome": "", "descricao": "", "categoria": "", "estado": "", "quantidade": 1, "duvidas": ""}]',
+    '[{"codigo": "' + codigos[0] + '", "nome": "", "descricao": "", "categoria": "", "estado": "", "quantidade": 1, "epoca": "", "medidas": "", "duvidas": ""}]',
     'Use exatamente os códigos da lista. Se não der para ver um item, coloque o código com "duvidas": "foto não ficou clara".',
     'Regras:'].concat(regrasIA_(cfg)).join('\n');
 }
@@ -1906,6 +1962,7 @@ function normalizarSugestao_(j, cfg) {
     categoria: escolherDaLista_(j.categoria, listaConfig_(cfg.categorias)) || limparTextoIA_(j.categoria, 40),
     estado: escolherDaLista_(j.estado, listaConfig_(cfg.estados)),
     quantidade: Math.min(999, Math.max(1, Math.round(num_(j.quantidade)) || 1)),
+    epoca: limparTextoIA_(j.epoca, 60), medidas: limparTextoIA_(j.medidas, 80),
     duvidas: limparTextoIA_(j.duvidas, 300)
   };
 }
@@ -1914,6 +1971,8 @@ function aplicarSugestao_(p, sug) {
   if (sug.descricao) p.descricao = sug.descricao;
   if (sug.categoria) p.categoria = sug.categoria;
   if (sug.estado) p.estado = sug.estado;
+  if (sug.epoca && !p.epoca) p.epoca = sug.epoca;
+  if (sug.medidas && !p.medidas) p.medidas = sug.medidas;
   if (sug.quantidade > 1 && p.qtd_inicial <= 1 && !(p.qtd_vendida + p.qtd_reservada > 0)) p.qtd_inicial = sug.quantidade;
   p.motivo_revisao = ('Sugerido pela IA. Confira. ' + sug.duvidas).trim();
   p.atualizado_em = new Date();
@@ -2403,7 +2462,7 @@ function gerarPdf_(usuario) {
       if (p.estado) linha.push('Estado: ' + p.estado);
       linha.push(p.disponivel > 1 ? p.disponivel + ' unidades' : '1 unidade');
       par(cel, linha.join(' · '), 9, false, '#555555');
-      par(cel, p.aCombinar ? 'Valores por peça' : 'R$ ' + moeda_(p.preco) + (p.disponivel > 1 ? ' cada' : ''), 13, true, '#1b1918');
+      par(cel, precoRotulo_(p), 13, true, '#1b1918');
     });
   });
   if (cfg.rodape_catalogo) par(body, cfg.rodape_catalogo, 9, false, '#888888').setSpacingBefore(18);

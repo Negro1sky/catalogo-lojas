@@ -733,7 +733,17 @@ function problemasPreco(p) {
 }
 /* Preço que vale numa venda nova: item com "valores por peça" começa em zero. */
 function precoVenda(p) { return p && !p.preco_a_combinar ? num(p.preco_anunciado) : 0; }
-function precoTexto(p) { return p.preco_a_combinar ? 'valores por peça' : (p.preco_anunciado > 0 ? brl(p.preco_anunciado) : 'sem preço'); }
+function precoTexto(p) { return p.preco_a_combinar ? semPrecoTxt(p) : (p.preco_anunciado > 0 ? brl(p.preco_anunciado) + (comoVende(p) === 'conjunto' ? ' o conjunto' : '') : 'sem preço'); }
+/* Como a peça é vendida: unidade, conjunto, lote (valores por peça) ou consulta. */
+var COMO_VENDE = [['unidade', 'Preço por peça'], ['conjunto', 'Conjunto (vende junto)'], ['lote', 'Lote com valores por peça'], ['consulta', 'Sob consulta']];
+var AJUDA_VENDE = {
+  unidade: 'Todas as peças têm o mesmo preço. Com 4 xícaras a R$ 30, o site mostra R$ 30 cada.',
+  conjunto: 'Vende tudo junto por um preço só (ex.: jogo de 6 cadeiras). A quantidade é de conjuntos, normalmente 1.',
+  lote: 'Peças de valores diferentes (pratinho, pratão, pires). O site mostra "Valores por peça" e o valor você fecha na venda.',
+  consulta: 'O site mostra "Preço sob consulta" e um botão para a pessoa perguntar no WhatsApp.'
+};
+function comoVende(p) { if (!p) return 'unidade'; if (p.modo_preco === 'consulta' || p.como_vende === 'consulta') return 'consulta'; if (p.preco_a_combinar) return 'lote'; return (p.modo_preco === 'conjunto' || p.como_vende === 'conjunto') ? 'conjunto' : 'unidade'; }
+function semPrecoTxt(p) { return comoVende(p) === 'consulta' ? 'sob consulta' : 'valores por peça'; }
 /* Quantidade que a tela mostra: o que está salvo + o que está indo para a planilha + cliques ainda não enviados. */
 function qtdEsperada(cod) {
   var p = prod(cod), voo = S.qtdVoo[cod], pend = S.qtdPend[cod];
@@ -782,7 +792,7 @@ function salvarQtd(cod) {
 function precosParaConferir() {
   return S.data.produtos.filter(function (p) { if (!(p.qtd_disponivel > 0)) return false; var x = problemasPreco(p); return x.erros.length || x.avisos.length; });
 }
-var STATUS_INV = [['', 'Todos'], ['ConferirPreco', 'Preço para conferir'], ['Disponível', 'Com disponível'], ['Reservado', 'Com reserva'], ['Vendido', 'Com venda'], ['Esgotado', 'Esgotados'], ['Pendente', 'Pendentes de revisão'], ['SemFoto', 'Sem foto'], ['SemPreco', 'Sem preço anunciado'], ['ACombinar', 'Valores por peça'], ['VendTodos', 'Vendidos que acabaram'], ['VendNoSite', 'Vendidos que aparecem no site'], ['VendEscondido', 'Vendidos escondidos do site'], ['Oculto', 'Fora do catálogo']];
+var STATUS_INV = [['', 'Todos'], ['ConferirPreco', 'Preço para conferir'], ['Disponível', 'Com disponível'], ['Reservado', 'Com reserva'], ['Vendido', 'Com venda'], ['Esgotado', 'Esgotados'], ['Pendente', 'Pendentes de revisão'], ['SemFoto', 'Sem foto'], ['SemPreco', 'Sem preço anunciado'], ['ACombinar', 'Sem preço fixo (lote ou consulta)'], ['VendTodos', 'Vendidos que acabaram'], ['VendNoSite', 'Vendidos que aparecem no site'], ['VendEscondido', 'Vendidos escondidos do site'], ['Oculto', 'Fora do catálogo']];
 function renderInventario() {
   var f = S.inv;
   view.innerHTML = '<div class="barra">' +
@@ -883,7 +893,7 @@ ACOES.limparExcecoes = function () {
 };
 function statusPill(p) {
   var s = p.revisao === 'Pendente' ? '<span class="pill st-Pendente">Revisar</span> ' : '';
-  return s + '<span class="pill st-' + esc(p.status) + '">' + esc(p.status) + '</span>' + (p.preco_a_combinar ? ' <span class="pill st-ACombinar">Por peça</span>' : '') + btnSiteVendido(p);
+  return s + '<span class="pill st-' + esc(p.status) + '">' + esc(p.status) + '</span>' + ({ lote: ' <span class="pill st-ACombinar">Por peça</span>', consulta: ' <span class="pill st-ACombinar">Sob consulta</span>', conjunto: ' <span class="pill">Conjunto</span>' }[comoVende(p)] || '') + btnSiteVendido(p);
 }
 function renderInvLista() {
   var l = filtrarInv(), c = $('#inv-c');
@@ -956,10 +966,15 @@ function abrirProduto(cod, preset) {
     (plataforma() && !novo && p.foto ? '<button type="button" class="link pq" id="fp-ia" style="justify-self:start;padding:0">Sugerir nome e descrição com IA</button>' : '') +
     '<div class="g2"><label>Categoria<input id="fp-cat" list="dl-cat" value="' + esc(p.categoria) + '"></label>' +
     '<label>Estado de conservação<select id="fp-est"><option value="">Escolha</option>' + ests.map(function (e) { return opt(e, p.estado); }).join('') + '</select></label></div>' +
-    '<div style="display:grid;gap:4px"><label for="fp-qd" style="margin:0">Quantidade à venda</label><span class="qtd-ficha"><button type="button" class="btn" data-fq="-1" aria-label="Uma unidade a menos">−</button><input id="fp-qd" type="number" min="0" step="1" inputmode="numeric" value="' + (novo ? p.qtd_inicial : p.qtd_disponivel) + '"><button type="button" class="btn" data-fq="1" aria-label="Uma unidade a mais">+</button></span><span class="pq mut" id="fp-qinfo"></span></div></div></div>' +
+    '<div class="g2"><label>Medidas (opcional)<input id="fp-med" maxlength="80" value="' + esc(p.medidas || '') + '" placeholder="Ex.: 80 x 45 x 120 cm"></label><label>Época (opcional)<input id="fp-epoca" list="dl-epoca" maxlength="60" value="' + esc(p.epoca || '') + '" placeholder="Ex.: Anos 50"></label></div>' +
+    '<div style="display:grid;gap:4px"><label for="fp-qd" id="fp-qd-l" style="margin:0">Quantidade à venda</label><span class="qtd-ficha"><button type="button" class="btn" data-fq="-1" aria-label="Uma unidade a menos">−</button><input id="fp-qd" type="number" min="0" step="1" inputmode="numeric" value="' + (novo ? p.qtd_inicial : p.qtd_disponivel) + '"><button type="button" class="btn" data-fq="1" aria-label="Uma unidade a mais">+</button></span><span class="pq mut" id="fp-qinfo"></span></div></div></div>' +
     (extras.length ? '<div><span class="pq mut">Fotos extras</span><div class="extras">' + extras.map(function (x, i) { return '<div class="extra">' + img(x, 200, '', '') + '<div class="ac"><button data-a="fotoPrincipal" data-i="' + i + '">Principal</button><button data-a="fotoRemover" data-i="' + i + '">Remover</button></div></div>'; }).join('') + '</div></div>' : '') +
-    '<div class="g2"><label><span id="fp-pa-l">Preço de cada unidade (R$)</span><input id="fp-pa" inputmode="decimal" value="' + (p.preco_anunciado || '') + '"></label><label>Mínimo que aceita (R$, opcional)<input id="fp-pm" inputmode="decimal" value="' + (p.preco_minimo || '') + '" placeholder="só você vê"></label></div>' +
-    '<label class="chk combinar-box"><input type="checkbox" id="fp-comb"' + (p.preco_a_combinar ? ' checked' : '') + '><span><b>Valores por peça</b><br><span class="pq mut">Para lote com peças de valores diferentes (pratinho, pratão, pires, bowls...). No site aparece "Valores por peça" no lugar do preço, e o valor você fecha conforme as peças que a pessoa escolher.</span></span></label>' +
+    '<div class="combinar-box" style="display:grid;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:10px 12px"><div class="g2"><label>Como vende<select id="fp-modo">' + COMO_VENDE.map(function (o) { return opt(o[0], comoVende(p), o[1]); }).join('') + '</select></label>' +
+    '<label id="fp-pecas-w">Peças no conjunto<input id="fp-pecas" type="number" min="2" step="1" inputmode="numeric" value="' + (p.pecas_conjunto || '') + '" placeholder="Ex.: 6"></label>' +
+    '<label id="fp-apartir-w">A partir de (R$, aparece no site, opcional)<input id="fp-apartir" inputmode="decimal" value="' + (p.preco_a_partir || '') + '"></label></div>' +
+    '<span class="pq mut" id="fp-modo-ajuda"></span></div>' +
+    '<div class="g2"><label><span id="fp-pa-l">Preço de cada peça (R$)</span><input id="fp-pa" inputmode="decimal" value="' + (p.preco_anunciado || '') + '"></label><label>Mínimo que aceita (R$, opcional)<input id="fp-pm" inputmode="decimal" value="' + (p.preco_minimo || '') + '" placeholder="só você vê"></label></div>' +
+
     '<div id="fp-aviso"></div>' +
     '<label class="chk"><input type="checkbox" id="fp-pub"' + (p.publicar ? ' checked' : '') + '> Mostrar no site</label>' +
     '<label>Quando vender tudo<select id="fp-sv">' + opt('', p.site_vendido || '', 'Seguir a regra da loja (hoje: ' + (mostrarVendidos() ? 'continua no site com a marca Vendido' : 'sai do site') + ')') + opt('mostrar', p.site_vendido || '', 'Continuar no site com a marca Vendido') + opt('esconder', p.site_vendido || '', 'Sair do site') + '</select></label>' +
@@ -975,7 +990,8 @@ function abrirProduto(cod, preset) {
     '<label>Foto de origem<input id="fp-origem" value="' + esc(p.foto_origem) + '" placeholder="Ex.: F13 (foto do salão)"></label>' +
     '<label>Observações internas (não aparecem no site)<textarea id="fp-obs">' + esc(p.observacoes) + '</textarea></label>' +
     '</div></details>' +
-    '<datalist id="dl-cat">' + categorias().map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
+    '<datalist id="dl-cat">' + categorias().map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+    '<datalist id="dl-epoca">' + ['Século XIX', 'Início do século XX', 'Anos 1920 a 1940', 'Art déco', 'Anos 50', 'Anos 60', 'Anos 70', 'Anos 80', 'Anos 90', 'Contemporâneo'].map(function (c) { return '<option value="' + c + '">'; }).join('') + '</datalist>';
   var rod = novo ? '<button class="btn" data-a="salvarProdutoOutro">Cadastrar e fazer outro</button><button class="btn pri" data-a="salvarProduto">Cadastrar</button>'
     : '<span class="esq"><button class="btn perigo" data-a="excluirProduto" data-cod="' + esc(p.codigo) + '">Excluir</button><button class="btn" data-a="copiarLink" data-cod="' + esc(p.codigo) + '">Copiar link</button><button class="btn" data-a="divulgarProduto" data-cod="' + esc(p.codigo) + '">Divulgar</button></span>' +
     '<button class="btn" data-a="novaVenda" data-cod="' + esc(p.codigo) + '" data-st="Reservado"' + (p.qtd_disponivel ? '' : ' disabled') + '>Reservar</button><button class="btn ok" data-a="novaVenda" data-cod="' + esc(p.codigo) + '" data-st="Vendido"' + (p.qtd_disponivel ? '' : ' disabled') + '>Registrar venda</button>' +
@@ -985,21 +1001,27 @@ function abrirProduto(cod, preset) {
   m._qtdOriginal = novo ? null : p.qtd_inicial; m._comprometido = novo ? 0 : p.qtd_reservada + p.qtd_vendida;
   function avisoPreco() {
     var d = lerFicha(m), pr = problemasPreco(d), q = d.qtd_venda, h = '', partes = [];
-    var comb = d.preco_a_combinar;
-    $('#fp-pa-l', m).textContent = comb ? 'Referência interna (R$, opcional)' : 'Preço de cada unidade (R$)';
+    var comb = d.preco_a_combinar, modo = d.como_vende;
+    $('#fp-pa-l', m).textContent = comb ? 'Referência interna (R$, opcional, só você vê)' : (modo === 'conjunto' ? 'Preço do conjunto (R$)' : 'Preço de cada peça (R$)');
+    $('#fp-qd-l', m).textContent = modo === 'conjunto' ? 'Conjuntos à venda' : 'Quantidade à venda';
+    $('#fp-pecas-w', m).classList.toggle('hidden', modo !== 'conjunto');
+    $('#fp-apartir-w', m).classList.toggle('hidden', modo !== 'lote');
+    $('#fp-modo-ajuda', m).textContent = AJUDA_VENDE[modo] || '';
     if (pr.erros.length) h += '<div class="alerta-box" style="border-color:var(--red);color:var(--red)"><b>Não dá para salvar assim:</b><br>' + pr.erros.map(esc).join('<br>') + '</div>';
     if (pr.avisos.length) h += '<div class="alerta-box">' + pr.avisos.map(esc).join('<br>') + '</div>';
-    if (comb && !d.publicar) h += '<div class="alerta-box">"Valores por peça" está marcado, mas "Mostrar no site" não. Assim o item não aparece no site.</div>';
+    if (comb && !d.publicar) h += '<div class="alerta-box">"' + (modo === 'consulta' ? 'Sob consulta' : 'Lote com valores por peça') + '" está escolhido, mas "Mostrar no site" não. Assim o item não aparece no site.</div>';
     if (d.preco_anunciado > 0 && !comb) partes.push('preço ' + q + ' × ' + brl(d.preco_anunciado) + ' = <b>' + brl(q * d.preco_anunciado) + '</b>');
     if (d.preco_minimo > 0) partes.push('mínimo ' + q + ' × ' + brl(d.preco_minimo) + ' = <b>' + brl(q * d.preco_minimo) + '</b>');
-    if (q > 1 && partes.length) h += '<div class="info-box pq"><b>Os preços são por unidade.</b> Com ' + q + ' unidades à venda: ' + partes.join(' · ') + '. Se o preço é do lote inteiro, deixe a quantidade em 1.</div>';
+    if (q > 1 && partes.length) h += modo === 'conjunto' ? '<div class="info-box pq"><b>Os preços são por conjunto.</b> Com ' + q + ' conjuntos à venda: ' + partes.join(' · ') + '.</div>'
+      : '<div class="info-box pq"><b>Os preços são por peça.</b> Com ' + q + ' peças à venda: ' + partes.join(' · ') + '. Se o preço é de tudo junto, escolha "Conjunto" em Como vende.</div>';
     $('#fp-aviso', m).innerHTML = h;
     var info = '';
     if (!m._novo && m._comprometido) info = 'Total cadastrado: ' + d.qtd_inicial + ' (' + [p.qtd_vendida ? p.qtd_vendida + (p.qtd_vendida === 1 ? ' vendida' : ' vendidas') : '', p.qtd_reservada ? p.qtd_reservada + (p.qtd_reservada === 1 ? ' reservada' : ' reservadas') : ''].filter(Boolean).join(', ') + ')';
     $('#fp-qinfo', m).textContent = info;
   }
   ['#fp-pi', '#fp-pm', '#fp-pa', '#fp-qd'].forEach(function (s) { $(s, m).addEventListener('input', avisoPreco); }); $('#fp-pub', m).addEventListener('change', avisoPreco);
-  $('#fp-comb', m).addEventListener('change', function (e) { if (e.target.checked) $('#fp-pub', m).checked = true; avisoPreco(); });
+  $('#fp-modo', m).addEventListener('change', function (e) { if (e.target.value === 'lote' || e.target.value === 'consulta') $('#fp-pub', m).checked = true; avisoPreco(); });
+  ['#fp-pecas', '#fp-apartir'].forEach(function (s) { $(s, m).addEventListener('input', avisoPreco); });
   m.addEventListener('click', function (e) {
     var b = e.target.closest('[data-fq]');
     if (b) { var inp = $('#fp-qd', m); inp.value = Math.max(0, Math.round(num(inp.value)) + +b.dataset.fq); avisoPreco(); return; }
@@ -1061,7 +1083,11 @@ function lerFicha(m) {
     codigo: $('#fp-cod', m).value.trim().toUpperCase(), nome: $('#fp-nome', m).value.trim(), categoria: $('#fp-cat', m).value.trim(),
     descricao: $('#fp-desc', m).value.trim(), estado: $('#fp-est', m).value,
     qtd_venda: Math.max(0, Math.round(num($('#fp-qd', m).value))), qtd_inicial: Math.max(0, Math.round(num($('#fp-qd', m).value))) + (m._comprometido || 0),
-    preco_ideal: r2($('#fp-pi', m).value), preco_minimo: r2($('#fp-pm', m).value), preco_anunciado: r2($('#fp-pa', m).value), preco_a_combinar: $('#fp-comb', m).checked,
+    preco_ideal: r2($('#fp-pi', m).value), preco_minimo: r2($('#fp-pm', m).value), preco_anunciado: r2($('#fp-pa', m).value),
+    como_vende: $('#fp-modo', m).value, preco_a_combinar: $('#fp-modo', m).value === 'lote' || $('#fp-modo', m).value === 'consulta',
+    pecas_conjunto: $('#fp-modo', m).value === 'conjunto' ? Math.max(0, Math.round(num($('#fp-pecas', m).value))) : 0,
+    preco_a_partir: $('#fp-modo', m).value === 'lote' ? r2($('#fp-apartir', m).value) : 0,
+    medidas: $('#fp-med', m).value.trim(), epoca: $('#fp-epoca', m).value.trim(),
     publicar: $('#fp-pub', m).checked, site_vendido: $('#fp-sv', m).value, revisao: $('#fp-rev', m).checked ? 'Pendente' : 'OK', motivo_revisao: $('#fp-rev', m).checked ? $('#fp-motivo', m).value.trim() : '',
     foto_origem: $('#fp-origem', m).value.trim(), observacoes: $('#fp-obs', m).value.trim()
   };
@@ -1075,6 +1101,8 @@ ACOES.salvarProduto = function (el) {
   if (pr.erros.length) { toast(pr.erros[0], 'erro', 7000); var av = $('#fp-aviso', m); if (av && av.scrollIntoView) av.scrollIntoView({ block: 'center' }); return; }
   /* Só pergunta quando um item de 1 unidade passa a ter várias: aí o preço pode ser do lote. */
   var q0 = m._qtdOriginal, q1 = d.qtd_inicial, pa = d.preco_a_combinar ? 0 : d.preco_anunciado;
+  if (d.como_vende === 'conjunto' && !(d.pecas_conjunto >= 2)) { toast('Diga quantas peças tem o conjunto (2 ou mais).', 'erro'); $('#fp-pecas', m).focus(); return; }
+  if (d.como_vende !== 'unidade') q0 = null; /* a pergunta de preço por unidade só vale para preço por peça */
   delete d.qtd_venda;
   if (q0 === 1 && q1 > 1 && (pa > 0 || d.preco_minimo > 0)) {
     confirmar('Este item tinha 1 unidade e agora tem ' + q1 + '. Os preços valem para cada unidade:\n\n' +
@@ -1281,7 +1309,7 @@ function abrirNovaVenda(cfg) {
         return livres ? '<button type="button" class="btn peq" data-nvcmb="' + esc(c.id) + '" style="' + est + '">+ Combo ' + esc(c.nome) + ' · ' + pecas + (pecas === 1 ? ' peça' : ' peças') + ' · ' + brl(c.preco_final) + '</button>'
           : '<button type="button" class="btn peq" disabled style="' + est + '">Combo ' + esc(c.nome) + ' · já vendido</button>';
       }
-      var p = r.p, cab = p.codigo + ' · ' + esc(p.nome) + ' · ' + (p.preco_a_combinar ? 'valores por peça' : brl(p.preco_anunciado));
+      var p = r.p, cab = p.codigo + ' · ' + esc(p.nome) + ' · ' + (p.preco_a_combinar ? semPrecoTxt(p) : brl(p.preco_anunciado));
       if (r.na && r.na.quantidade < disp(p.codigo)) return '<button type="button" class="btn peq" data-nvadd="' + esc(p.codigo) + '" style="' + est + '">+1 ' + cab + ' <span class="mut">(já está na venda, ' + r.na.quantidade + ' de ' + disp(p.codigo) + ')</span></button>';
       if (r.na) return '<button type="button" class="btn peq" disabled style="' + est + '">' + cab + ' <span class="mut">(já está na venda)</span></button>';
       if (disp(p.codigo) > 0) return '<button type="button" class="btn peq" data-nvadd="' + esc(p.codigo) + '" style="' + est + '">+ ' + cab + (disp(p.codigo) > 1 ? ' <span class="mut">· ' + disp(p.codigo) + ' disp.</span>' : '') + '</button>';
@@ -1696,7 +1724,7 @@ function cartaoVisita(v) {
   var linhas = (v.combos || []).map(function (id) { var c = comboSalvo(id); return '<li>Combo ' + esc(c ? c.nome : id) + (c ? ' · ' + brl(c.preco_final) : '') + '</li>'; }).join('') +
     v.itens.map(function (i) {
       var p = prod(i.codigo), fora = !comprou && (!p || p.qtd_disponivel < i.quantidade);
-      return '<li>' + i.quantidade + '× ' + esc(i.codigo) + ' ' + esc(p ? p.nome : '') + (p ? ' · ' + (p.preco_a_combinar ? 'valores por peça' : brl(p.preco_anunciado * i.quantidade)) : '') + (fora ? ' <span class="alerta" style="color:var(--red);font-weight:700">(já vendido)</span>' : '') + '</li>';
+      return '<li>' + i.quantidade + '× ' + esc(i.codigo) + ' ' + esc(p ? p.nome : '') + (p ? ' · ' + (p.preco_a_combinar ? semPrecoTxt(p) : brl(p.preco_anunciado * i.quantidade)) : '') + (fora ? ' <span class="alerta" style="color:var(--red);font-weight:700">(já vendido)</span>' : '') + '</li>';
     }).join('');
   var sit = situacaoVisita(v);
   return '<div class="vc"><div class="vc-top"><b>' + esc(String(v.horario || '').replace(/:00$/, 'h').replace(':', 'h')) + ' · ' + esc(v.nome) + '</b><span class="pq" style="color:' + sit[1] + ';font-weight:700">' + esc(sit[0]) + '</span><span class="mut pq">' + esc(v.id) + '</span></div>' +
@@ -1901,7 +1929,7 @@ function cartaoPendente(p) {
     '<div class="g3"><label class="pq">Quantidade<input data-rf="qtd_inicial" type="number" min="1" step="1" value="' + (p.qtd_inicial || 1) + '"></label>' +
     '<label class="pq">Preço (cada)<input data-rf="preco_anunciado" inputmode="decimal" placeholder="R$" value="' + v(p.preco_anunciado) + '"></label>' +
     '<label class="pq">Mínimo<input data-rf="preco_minimo" inputmode="decimal" placeholder="R$" value="' + v(p.preco_minimo) + '"></label></div>' +
-    '<label class="chk pq"><input type="checkbox" data-rf="preco_a_combinar"' + (p.preco_a_combinar ? ' checked' : '') + '> Valores por peça (lote sem preço único)</label>' +
+    '<label class="pq">Como vende<select data-rf="como_vende">' + COMO_VENDE.map(function (o) { return opt(o[0], comoVende(p), o[1]); }).join('') + '</select></label>' +
     (p.motivo_revisao ? '<div class="pq mut">' + esc(p.motivo_revisao) + '</div>' : '') +
     '<div class="ac"><button class="btn peq ok" data-a="revOk" data-cod="' + c + '">Confirmar</button>' + (plataforma() ? '<button class="btn peq" data-a="revIA" data-cod="' + c + '">Sugerir com IA</button>' : '') + '<button class="btn peq" data-a="revSalvar" data-cod="' + c + '">Salvar sem confirmar</button></div>' +
     '<div class="ac pq"><button class="link" data-a="revMesclar" data-cod="' + c + '" data-somar="0">É a mesma peça de…</button><button class="link" data-a="revMesclar" data-cod="' + c + '" data-somar="1">Juntar com…</button><button class="link" style="color:var(--red)" data-a="excluirProduto" data-cod="' + c + '">Não está à venda</button></div>' +
@@ -1919,6 +1947,7 @@ function salvarPendente(el, confirmarJa) {
   var d = lerPendente(el);
   if (!d.nome) { toast('Coloque o nome do item.', 'erro'); return; }
   if (d.preco_anunciado > 0 && d.preco_minimo > d.preco_anunciado) { toast('O mínimo está acima do preço.', 'erro'); return; }
+  d.preco_a_combinar = d.como_vende === 'lote' || d.como_vende === 'consulta';
   var temPreco = d.preco_anunciado > 0 || d.preco_a_combinar;
   if (confirmarJa) { d.revisao = 'OK'; d.motivo_revisao = ''; d.publicar = temPreco; } else { d.publicar = false; }
   acao('salvarProduto', { produto: d }, { semRender: true, silencioso: true }).then(function (r) {
@@ -2220,7 +2249,7 @@ ACOES.divTipo = function (el) { S.div.tipo = el.dataset.t; S.div.saida = null; r
 function lojaTag() { return S.data.config.nome_loja || ''; }
 function textoProduto(p, k) {
   var c = S.data.config, w = whatsFmt(c.whatsapp), link = linkProduto(p.codigo), L = [];
-  var preco = p.preco_a_combinar ? 'varia por peça' : brl(p.preco_anunciado) + (p.qtd_disponivel > 1 ? ' cada' : '');
+  var preco = comoVende(p) === 'consulta' ? 'preço sob consulta' : (p.preco_a_combinar ? 'varia por peça' + (p.preco_a_partir > 0 ? ', a partir de ' + brl(p.preco_a_partir) : '') : brl(p.preco_anunciado) + (comoVende(p) === 'conjunto' ? ' o conjunto' + (p.pecas_conjunto > 1 ? ' com ' + p.pecas_conjunto + ' peças' : '') : (p.qtd_disponivel > 1 ? ' cada' : '')));
   var qtd = p.qtd_disponivel > 1 ? p.qtd_disponivel + ' unidades disponíveis' : 'Peça única';
   if (k === 'curta') return p.nome + ' (' + p.codigo + ')' + (p.estado ? ' · estado ' + p.estado.toLowerCase() : '') + ' · ' + preco + (p.descricao ? '\n' + p.descricao : '');
   if (k === 'insta') {
@@ -2370,8 +2399,8 @@ function arteProduto(p, formato) {
     x.fillStyle = COR.suave; x.font = '500 34px ' + F_TXT;
     x.fillText([p.estado ? 'Estado: ' + p.estado : '', p.qtd_disponivel > 1 ? p.qtd_disponivel + ' unidades' : 'Peça única'].filter(Boolean).join('  ·  '), M, y);
     y += 18 + 100;
-    x.fillStyle = COR.tinta; x.font = '800 ' + (p.preco_a_combinar ? 76 : 100) + 'px ' + F_TXT; var preco = p.preco_a_combinar ? 'Valores por peça' : brl(p.preco_anunciado); x.fillText(preco, M, y);
-    if (p.qtd_disponivel > 1 && !p.preco_a_combinar) { var wp = x.measureText(preco).width; x.font = '600 38px ' + F_TXT; x.fillStyle = COR.suave; x.fillText(' cada', M + wp, y); }
+    x.fillStyle = COR.tinta; x.font = '800 ' + (p.preco_a_combinar ? 76 : 100) + 'px ' + F_TXT; var preco = p.preco_a_combinar ? (comoVende(p) === 'consulta' ? 'Sob consulta' : 'Valores por peça') : brl(p.preco_anunciado); x.fillText(preco, M, y);
+    if (p.qtd_disponivel > 1 && !p.preco_a_combinar && comoVende(p) !== 'conjunto') { var wp = x.measureText(preco).width; x.font = '600 38px ' + F_TXT; x.fillStyle = COR.suave; x.fillText(' cada', M + wp, y); }
     rodapeCta(x, W, H, M, 'Peça pelo código ' + p.codigo);
     return cv;
   });
@@ -2751,25 +2780,36 @@ var INSTRUCOES_PROJETO = [
   '',
   'PASSO A PASSO',
   '1. Quando eu mandar fotos, numere na ordem em que chegaram (Foto 1, Foto 2...). Junte as fotos que forem do mesmo item.',
-  '2. Responda com uma tabela: nº do item, fotos (ex.: 1 e 2), nome, descrição, categoria, estado, quantidade, preço, mínimo. Se eu não disse o preço, deixe em branco e avise no fim. Se uma foto estiver ruim (escura, cortada, tremida), avise.',
-  '3. Espere eu aprovar. Eu posso corrigir ("o 3 é R$ 120", "junta 4 e 5", "tira o 7", "o 2 é valores por peça"). Mostre de novo só as linhas que mudaram.',
+  '2. Responda com uma tabela: nº do item, fotos (ex.: 1 e 2), nome, descrição, categoria, estado, época, medidas, como vende, quantidade, preço, mínimo. Se eu não disse o preço, deixe em branco e avise no fim. Se uma foto estiver ruim (escura, cortada, tremida), avise.',
+  '3. Espere eu aprovar. Eu posso corrigir ("o 3 é R$ 120", "junta 4 e 5", "tira o 7", "o 2 é sob consulta", "o 6 é conjunto"). Mostre de novo só as linhas que mudaram.',
   '4. Só quando eu escrever "pode mandar", use a ferramenta de criar arquivo do Google Drive, sempre com a pasta de entrada da ficha como destino (parentId = ID da pasta):',
   '   a. Suba cada foto aprovada a partir do arquivo que eu mandei aqui, tipo image/jpeg, com o nome <prefixo>_<AAAAMMDD>_<nn>.jpg (ex.: tf_20261208_01.jpg).',
   '   b. Depois de todas as fotos, crie o arquivo itens_<AAAAMMDD-HHMM>.json com o JSON como texto, tipo application/json, sem converter para documento Google (disableConversionToGoogleType = true).',
   '5. Confirme quantos itens e fotos subiram. O site cadastra sozinho quando o painel da loja abre, quando eu toco em "Buscar agora" ou a cada 15 minutos (se estiver ligado). Se eu pedir o resultado, leia o arquivo resultado_itens_....json na subpasta Processados da mesma pasta e me diga o que entrou e os avisos.',
+  '',
+  'COMO VENDE (escolha um para cada item)',
+  '- "unidade": preço por peça. Várias peças iguais (ex.: 4 xícaras iguais a R$ 30 cada) = quantidade 4, preço 30.',
+  '- "conjunto": vende tudo junto por um preço só (ex.: jogo de 6 cadeiras por R$ 1.200) = quantidade 1, preço 1200, pecas_conjunto 6.',
+  '- "lote": peças de valores diferentes, vendidas separadas (ex.: pratos de tamanhos diferentes). Sem preço no site; se eu disser o menor valor, use "a_partir".',
+  '- "consulta": preço sob consulta (peça de valor alto ou que eu mandar assim). Sem preço no site.',
+  'Sem indicação minha, use "unidade".',
   '',
   'FORMATO DO JSON (no arquivo vai só o JSON, sem texto antes ou depois)',
   '{"itens": [',
   '  {"foto": "tf_20261208_01.jpg", "fotos_extras": ["tf_20261208_02.jpg"],',
   '   "nome": "Bule de porcelana com filete dourado",',
   '   "descricao": "Bule de porcelana branca com filete dourado na tampa e na alça. Pequenas marcas de uso.",',
-  '   "categoria": "Louças", "estado": "Bom", "quantidade": 1, "preco": 180, "minimo": 150,',
-  '   "valores_por_peca": false, "publicar": true}',
+  '   "categoria": "Louças e porcelanas", "estado": "Bom, com marcas do tempo",',
+  '   "epoca": "Anos 50", "medidas": "22 cm de altura",',
+  '   "como_vende": "unidade", "quantidade": 1, "preco": 180, "minimo": 150,',
+  '   "pecas_conjunto": 0, "a_partir": 0, "publicar": true}',
   ']}',
   '- "foto" é a principal. "fotos_extras" são as outras do mesmo item. Use exatamente os nomes com que você subiu.',
-  '- "preco" e "minimo": número por unidade, em reais, sem R$. Sem preço: 0 (o item fica guardado fora do site até a loja completar).',
+  '- "preco" e "minimo": número em reais, sem R$ (por peça em "unidade", do conjunto em "conjunto"). Em "lote" e "consulta", deixe 0 ou use como referência interna. Item "unidade" ou "conjunto" sem preço fica guardado fora do site até a loja completar.',
   '- "minimo" é só para a loja ver, não aparece no site. Pode ficar 0.',
-  '- "valores_por_peca": true para lote com peças de valores diferentes (no site aparece "Valores por peça" no lugar do preço).',
+  '- "pecas_conjunto": quantas peças tem o conjunto (só em "conjunto").',
+  '- "a_partir": menor valor das peças do lote, aparece no site (só em "lote", opcional).',
+  '- "epoca" e "medidas": só se der para saber com segurança (pela foto ou porque eu disse). Senão, deixe vazio.',
   '- "publicar": false se eu pedir para não ir ao site ainda.',
   '- Use as categorias e os estados da ficha sempre que servirem.',
   '',
@@ -2907,7 +2947,7 @@ ACOES.salvarCfg = function () {
 ACOES.backup = function () { acao('backup', {}, { semRender: true }).then(function (r) { if (r && r.url) $('#bk-r').innerHTML = '<div class="info-box">Backup salvo. <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir</a></div>'; }); };
 ACOES.backupJson = function () { baixarBlob(new Blob([JSON.stringify(S.data, null, 1)], { type: 'application/json' }), 'catalogo-backup-' + hojeISO() + '.json'); };
 
-var COLS_EXPORT_P = ['codigo', 'nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'qtd_disponivel', 'qtd_reservada', 'qtd_vendida', 'qtd_entregue', 'preco_ideal', 'preco_minimo', 'preco_anunciado', 'preco_a_combinar', 'valor_vendido', 'status', 'publicar', 'revisao', 'motivo_revisao', 'foto', 'fotos_extras', 'foto_origem', 'observacoes'];
+var COLS_EXPORT_P = ['codigo', 'nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'qtd_disponivel', 'qtd_reservada', 'qtd_vendida', 'qtd_entregue', 'preco_ideal', 'preco_minimo', 'preco_anunciado', 'preco_a_combinar', 'como_vende', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'valor_vendido', 'status', 'publicar', 'revisao', 'motivo_revisao', 'foto', 'fotos_extras', 'foto_origem', 'observacoes'];
 var COLS_EXPORT_V = ['id', 'data', 'data_venda', 'tipo', 'combo_nome', 'status', 'comprador', 'contato', 'itens', 'valor_total', 'valor_recebido', 'pagamento', 'forma_pagamento', 'parcelas', 'valor_cobrado', 'taxa_cartao', 'retirada', 'reservado_ate', 'data_entrega', 'observacoes', 'motivo_cancelamento', 'registrado_por'];
 function linhasExport(tipo) {
   if (tipo === 'produtos') return S.data.produtos.map(function (p) { var o = {}; COLS_EXPORT_P.forEach(function (c) { o[c] = p[c]; }); return o; });
@@ -2941,7 +2981,9 @@ var MAPA_COLS = {
   qtd_inicial: ['qtd_inicial', 'quantidade', 'quantidade_inicial', 'qtd', 'unidades'], preco_ideal: ['preco_ideal', 'valor_ideal'],
   preco_minimo: ['preco_minimo', 'minimo', 'valor_minimo', 'preco_minimo_aceitavel'], preco_anunciado: ['preco_anunciado', 'preco', 'preco_publico', 'preco_anunciado_ao_publico', 'valor_anunciado'],
   foto: ['foto', 'foto_url', 'url_foto', 'foto_id'], foto_arquivo: ['foto_arquivo', 'arquivo_foto', 'nome_arquivo'], foto_origem: ['foto_origem', 'fotografia_original', 'foto_original'],
-  fotos_extras: ['fotos_extras'], preco_a_combinar: ['preco_a_combinar', 'a_combinar', 'combinar'], publicar: ['publicar', 'publicado', 'no_catalogo'], revisao: ['revisao', 'status_revisao'], motivo_revisao: ['motivo_revisao', 'duvida'], observacoes: ['observacoes', 'obs', 'observacao']
+  fotos_extras: ['fotos_extras'], preco_a_combinar: ['preco_a_combinar', 'a_combinar', 'combinar'],
+  como_vende: ['como_vende', 'modo', 'modo_preco'], pecas_conjunto: ['pecas_conjunto', 'pecas', 'pecas_no_conjunto'], preco_a_partir: ['preco_a_partir', 'a_partir', 'a_partir_de'],
+  medidas: ['medidas', 'dimensoes', 'tamanho'], epoca: ['epoca', 'periodo', 'decada'], publicar: ['publicar', 'publicado', 'no_catalogo'], revisao: ['revisao', 'status_revisao'], motivo_revisao: ['motivo_revisao', 'duvida'], observacoes: ['observacoes', 'obs', 'observacao']
 };
 function chaveCol(h) {
   var n = norm(h).trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
