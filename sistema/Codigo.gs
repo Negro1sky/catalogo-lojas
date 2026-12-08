@@ -21,8 +21,8 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.3.0'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.3.0'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.3.1'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.3.1'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
@@ -372,7 +372,7 @@ function statusEntrada_() {
   return { id: p.getId(), nome: p.getName(), url: 'https://drive.google.com/drive/folders/' + p.getId(), ultima: u, automatica: auto, editores: editores };
 }
 
-/** Cadastro feito pela gente: dá acesso de editor à pasta de entrada (só a ela) para quem faz o cadastro. */
+/** Cadastro feito pela equipe: dá acesso de editor à pasta de entrada (só a ela) para quem faz o cadastro. */
 function compartilharEntrada_(usuario, d) {
   var email = String((d && d.email) || '').trim().toLowerCase();
   if (!/^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/.test(email)) throw new Error('Confira o e-mail de quem faz o cadastro.');
