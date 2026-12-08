@@ -279,7 +279,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.2.1</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.3.0</p>
   </form>
 </section>
 
@@ -327,8 +327,8 @@ var S = {
 };
 function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.2.1';
-var VERSAO_SERVIDOR = '2.2.1'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.3.0';
+var VERSAO_SERVIDOR = '2.3.0'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -2702,6 +2702,23 @@ function cartaoEntrada() {
     '</div><div class="grupo-bt" style="margin-top:12px"><button class="btn pri" data-a="importarEntrada">Buscar agora</button><button class="btn" data-a="copiarFichaLoja">Copiar ficha da loja</button><button class="btn" data-a="copiarInstrucoes">Copiar instruções do projeto</button></div>' +
     '<p class="pq mut" style="margin:8px 0 0">No Claude: um projeto com as instruções, uma conversa por loja, e a ficha da loja como primeira mensagem.</p></div>';
 }
+function cartaoCadastro() {
+  var e = S.data.entrada, ed = (e && e.editores) || [];
+  return '<div class="cartao" id="cd-card"><h3>Cadastro feito pela gente</h3>' +
+    '<p class="mut pq" style="margin-top:0">Se a nossa equipe cadastra os itens para você: compartilhe a pasta de entrada com o e-mail de quem faz o cadastro e mande a ficha da loja pelo WhatsApp. A pessoa recebe acesso só a esta pasta, não à planilha nem às vendas.</p>' +
+    (e ? '<div style="display:grid;gap:8px">' +
+      '<div class="ent-linha"><b>Pasta de entrada:</b> <a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(e.nome) + '</a></div>' +
+      (ed.length ? '<div class="ent-linha"><b>Já têm acesso:</b> ' + ed.map(esc).join(', ') + '</div>' : '') +
+      '<label>E-mail de quem faz o cadastro<input id="cd-email" type="email" inputmode="email" autocomplete="off" placeholder="nome@gmail.com"></label>' +
+      '</div><div class="grupo-bt" style="margin-top:12px"><button class="btn pri" data-a="compartilharEntrada">Compartilhar a pasta de entrada</button><button class="btn" data-a="copiarFichaLoja">Copiar ficha da loja</button></div>' +
+      '<p class="pq mut" style="margin:8px 0 0">Depois de copiar a ficha, cole no WhatsApp e mande para quem faz o cadastro.</p>'
+      : '<p class="pq">A pasta de entrada ainda não está pronta. Atualize o painel e tente de novo.</p>') + '</div>';
+}
+ACOES.compartilharEntrada = function () {
+  var el = $('#cd-email'), email = el ? el.value.trim() : '';
+  if (!/^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-zA-Z]{2,}$/.test(email)) { toast('Confira o e-mail de quem faz o cadastro.', 'erro'); if (el) el.focus(); return; }
+  confirmar('A pessoa com o e-mail ' + email + ' vai poder colocar e tirar arquivos da pasta de entrada. Ela não vê a planilha nem as vendas.', { titulo: 'Compartilhar a pasta de entrada?', ok: 'Compartilhar' }).then(function (sim) { if (sim) acao('compartilharEntrada', { email: email }); });
+};
 ACOES.importarEntrada = function () { acao('importarEntrada', {}); };
 ACOES.ligarEntradaAuto = function () { acao('ligarEntradaAuto', {}); };
 ACOES.copiarEntradaId = function () { copiar(S.data.entrada.id); };
@@ -2870,11 +2887,11 @@ ACOES.salvarPagamento = function () {
 };
 function renderAjustes() {
   var c = S.data.config;
-  view.innerHTML = '<nav class="aj-ind" aria-label="Seções dos ajustes">' + [['aj-abas', 'Abas do site'], ['vd-card', 'Vendidos no site'], ['aj-dados', 'Dados da loja'], ['mc-card', 'Logo e cores'], ['ia-card', 'Agente de fotos (IA)'], ['en-card', 'Entrada de itens'], ['pg-card', 'Pagamento e taxas'], ['hv-card', 'Horários de visita'], ['si-card', 'Sistema'], ['aj-backup', 'Backup']].filter(function (x) { return plataforma() || (x[0] !== 'ia-card' && x[0] !== 'en-card'); }).map(function (x) { return '<a href="#' + x[0] + '" data-a="irSecao" data-alvo="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>' +
+  view.innerHTML = '<nav class="aj-ind" aria-label="Seções dos ajustes">' + [['aj-abas', 'Abas do site'], ['vd-card', 'Vendidos no site'], ['aj-dados', 'Dados da loja'], ['mc-card', 'Logo e cores'], ['ia-card', 'Agente de fotos (IA)'], ['en-card', 'Entrada de itens'], ['cd-card', 'Cadastro feito pela gente'], ['pg-card', 'Pagamento e taxas'], ['hv-card', 'Horários de visita'], ['si-card', 'Sistema'], ['aj-backup', 'Backup']].filter(function (x) { return plataforma() || (x[0] !== 'ia-card' && x[0] !== 'en-card'); }).map(function (x) { return '<a href="#' + x[0] + '" data-a="irSecao" data-alvo="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>' +
     '<div class="div-g"><div style="display:grid;gap:14px;align-content:start">' + cartaoAbas() + cartaoVendidos() + '<div class="cartao" id="aj-dados"><h3>Dados da loja e do catálogo</h3><div style="display:grid;gap:10px">' + CAMPOS_CFG.map(function (f) {
     var v = f[0] === 'whatsapp' ? whatsFmt(c[f[0]]) : c[f[0]];
     return '<label>' + esc(f[1]) + (f[2] ? '<textarea data-cfg="' + f[0] + '" style="min-height:' + (f[2] === 2 ? 160 : 70) + 'px">' + esc(v) + '</textarea>' : '<input data-cfg="' + f[0] + '" value="' + esc(v) + '">') + '</label>';
-  }).join('') + '<button class="btn pri" data-a="salvarCfg">Salvar ajustes</button></div></div>' + cartaoMarca() + (plataforma() ? cartaoEntrada() + cartaoIA() : '') + '</div>' +
+  }).join('') + '<button class="btn pri" data-a="salvarCfg">Salvar ajustes</button></div></div>' + cartaoMarca() + cartaoCadastro() + (plataforma() ? cartaoEntrada() + cartaoIA() : '') + '</div>' +
     '<div style="display:grid;gap:14px;align-content:start">' + cartaoPagamento() + cartaoHorarios() + '<div class="cartao"><h3>Links</h3><div class="pq" style="display:grid;gap:8px"><div>Catálogo público<br>' + (S.data.urlCatalogo ? '<a href="' + esc(S.data.urlCatalogo) + '" target="_blank" rel="noopener">' + esc(S.data.urlCatalogo) + '</a>' : '<span class="mut">Implante o app para gerar o link.</span>') + '</div><div>Planilha com todos os dados<br><a href="' + esc(S.data.urlPlanilha) + '" target="_blank" rel="noopener">Abrir no Google Sheets</a></div></div></div>' +
     '<div class="cartao"><h3>' + (plataforma() ? 'Importar e exportar' : 'Exportar') + '</h3><div class="grupo-bt">' + (plataforma() ? '<button class="btn" data-a="importar">Importar CSV ou Excel</button>' : '') + '<button class="btn" data-a="exportarXlsx">Exportar Excel</button><button class="btn" data-a="exportarCsv" data-t="produtos">CSV de produtos</button><button class="btn" data-a="exportarCsv" data-t="vendas">CSV de vendas</button></div></div>' +
     cartaoSistema() +

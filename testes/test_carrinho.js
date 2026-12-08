@@ -601,12 +601,19 @@ const SE = carregarServidor(codigo, amb, ['importarEntrada_', 'pastaEntrada_', '
 const B = (txt, tipo, nome) => amb.Utilities.newBlob(txt, tipo, nome);
 t('lojas não veem as ferramentas da plataforma; o modo é ligado por propriedade', () => {
   const d = rodar(SE, 'api', token, 'carregar', {}).dados;
-  assert.strictEqual(d.plataforma, false); assert.strictEqual(d.entrada, null);
+  assert.strictEqual(d.plataforma, false); assert.ok(d.entrada && /^Entrada de itens - /.test(d.entrada.nome), 'pasta de entrada aparece para todas as lojas'); assert.deepStrictEqual(d.entrada.editores, []);
   assert.throws(() => SE.api(token, 'ligarEntradaAuto', {}), /menu da planilha/);
   amb.estado.props.MODO_PLATAFORMA = 'sim';
   const d2 = rodar(SE, 'api', token, 'carregar', {}).dados;
   assert.strictEqual(d2.plataforma, true); assert.ok(/^Entrada de itens - /.test(d2.entrada.nome), d2.entrada.nome);
   assert.ok(/drive\.google\.com\/drive\/folders\//.test(d2.entrada.url)); assert.strictEqual(d2.entrada.automatica, false);
+});
+t('cadastro feito pela gente: compartilha a pasta de entrada com o e-mail como editor', () => {
+  assert.throws(() => SE.api(token, 'compartilharEntrada', { email: 'sem-arroba' }), /Confira o e-mail/);
+  assert.throws(() => SE.api(token, 'compartilharEntrada', {}), /Confira o e-mail/);
+  const r = rodar(SE, 'api', token, 'compartilharEntrada', { email: ' Cadastro@Exemplo.com ' });
+  assert.ok(/cadastro@exemplo\.com/.test(r.msg)); assert.deepStrictEqual(r.dados.entrada.editores, ['cadastro@exemplo.com']);
+  assert.strictEqual(SE.pastaEntrada_().getEditors().length, 1);
 });
 let entrada;
 t('lote do Claude: fotos e JSON viram itens no site, com fotos públicas', () => {

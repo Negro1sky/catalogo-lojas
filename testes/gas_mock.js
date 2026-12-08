@@ -228,6 +228,8 @@
     Pasta.prototype.getName = function () { return this.nome; };
     Pasta.prototype.isTrashed = function () { return this.lixo; };
     Pasta.prototype.createFolder = function (n) { return new Pasta(n, this); };
+    Pasta.prototype.addEditor = function (e) { this.editores = this.editores || []; if (this.editores.indexOf(e) < 0) this.editores.push(e); return this; };
+    Pasta.prototype.getEditors = function () { return (this.editores || []).map(e => ({ getEmail: () => e })); };
     Pasta.prototype.createFile = function (blob) { return new Arquivo(blob, this); };
     Pasta.prototype.getUrl = function () { return 'https://drive.google.com/drive/folders/' + this.id; };
     Pasta.prototype.getFolders = function () { const l = Object.values(estado.pastas).filter(p => p.pai === this && !p.lixo); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; };

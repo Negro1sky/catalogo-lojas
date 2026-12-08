@@ -21,14 +21,14 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.2.1'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.2.1'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.3.0'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.3.0'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
 var FUNCOES_PUBLICAS = ['getCatalogo', 'login', 'api', 'fecharCarrinho'];
 /* Funções deste arquivo. Se o projeto tiver outras, o diagnóstico avisa (código de outro arquivo pode atrapalhar). */
-var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
+var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,compartilharEntrada_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
 
 var ABA = {
   PRODUTOS: 'Produtos',
@@ -367,7 +367,18 @@ function statusEntrada_() {
   var p = pastaEntrada_(), u = null, auto = false;
   try { u = JSON.parse(PropertiesService.getScriptProperties().getProperty('ULTIMA_ENTRADA') || 'null'); } catch (e) { }
   try { auto = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'entradaAutomatica'; }); } catch (e2) { }
-  return { id: p.getId(), nome: p.getName(), url: 'https://drive.google.com/drive/folders/' + p.getId(), ultima: u, automatica: auto };
+  var editores = [];
+  try { editores = p.getEditors().map(function (x) { return String(x.getEmail() || ''); }).filter(Boolean); } catch (e3) { }
+  return { id: p.getId(), nome: p.getName(), url: 'https://drive.google.com/drive/folders/' + p.getId(), ultima: u, automatica: auto, editores: editores };
+}
+
+/** Cadastro feito pela gente: dá acesso de editor à pasta de entrada (só a ela) para quem faz o cadastro. */
+function compartilharEntrada_(usuario, d) {
+  var email = String((d && d.email) || '').trim().toLowerCase();
+  if (!/^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/.test(email)) throw new Error('Confira o e-mail de quem faz o cadastro.');
+  pastaEntrada_().addEditor(email);
+  registrarLog_(usuario, 'entrada_compartilhada', email);
+  return resposta_(usuario, 'Pasta de entrada compartilhada com ' + email + '. Agora é só mandar a ficha da loja.');
 }
 
 function importarEntradaAcao_(usuario) {
@@ -642,6 +653,7 @@ function executarAcao_(usuario, acao, d) { /* marca-1.2.3 */
     case 'carregar': try { importarEntrada_('painel'); } catch (eE) { } return { ok: true, dados: dadosAdmin_(usuario) };
     case 'importarEntrada': return importarEntradaAcao_(usuario);
     case 'ligarEntradaAuto': return ligarEntradaAuto_(usuario);
+    case 'compartilharEntrada': return compartilharEntrada_(usuario, d);
     case 'salvarProduto': return salvarProduto_(usuario, d);
     case 'excluirProduto': return excluirProduto_(usuario, d);
     case 'mesclarProdutos': return mesclarProdutos_(usuario, d);
@@ -1411,7 +1423,7 @@ function dadosAdmin_(usuario, base) {
     plataforma: modoPlataforma_(),
     sistema: infoSistema_(false),
     planilhaNome: (function () { try { return ss_().getName(); } catch (e) { return ''; } })(),
-    entrada: modoPlataforma_() ? statusEntrada_() : null,
+    entrada: (function () { try { return statusEntrada_(); } catch (e) { return null; } })(),
     agora: Utilities.formatDate(new Date(), tz, "yyyy-MM-dd'T'HH:mm:ss")
   };
 }
