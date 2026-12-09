@@ -1,5 +1,5 @@
 {
-  "atual": "2.5.0",
+  "atual": "2.5.1",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -49,6 +49,13 @@
       "data": "2026-12-09",
       "casca_minima": "1.0",
       "notas": "Cada item e cada combo agora tem link próprio e botões Compartilhar, Enviar no WhatsApp e Copiar link no site. Combos abrem numa página de detalhes, e o painel copia o link do combo."
+    },
+    {
+      "versao": "2.5.1",
+      "ref": "7907005613bd3effb5235bd54d0ac6e0fd9cc01a",
+      "data": "2026-12-09",
+      "casca_minima": "1.0",
+      "notas": "Quando o sistema é atualizado com o painel aberto, o painel agora mostra o aviso da versão nova com o botão Recarregar o painel."
     }
   ]
 }
