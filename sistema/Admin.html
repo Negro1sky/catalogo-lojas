@@ -279,7 +279,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.5.0</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.5.1</p>
   </form>
 </section>
 
@@ -327,8 +327,8 @@ var S = {
 };
 function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.5.0';
-var VERSAO_SERVIDOR = '2.5.0'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.5.1';
+var VERSAO_SERVIDOR = '2.5.1'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -492,11 +492,16 @@ function setDados(d) {
 }
 function mostrarAviso() {
   var av = $('#aviso-versao'), d = S.data; if (!av) return;
-  var txt = '';
-  if (d && d.versao && d.versao !== VERSAO_SERVIDOR) txt = 'Atenção: este painel espera o Código.gs na versão ' + VERSAO_SERVIDOR + ', mas o servidor está na versão ' + d.versao + '. Cole o Código.gs novo, salve e publique uma Nova versão. Até lá, algumas ações podem não ser gravadas.';
+  var txt = '', botao = '';
+  var instalador = d && d.sistema && d.sistema.modo === 'casca';
+  if (instalador && d.versao && d.versao !== VERSAO_SERVIDOR) {
+    txt = 'O sistema foi atualizado para a versão ' + d.versao + '. Recarregue o painel para usar a versão nova.';
+    if (d.urlAdmin) botao = '<div style="margin-top:8px"><a class="btn pri" href="' + esc(d.urlAdmin) + '" target="_top">Recarregar o painel</a></div>';
+  }
+  else if (d && d.versao && d.versao !== VERSAO_SERVIDOR) txt = 'Atenção: este painel espera o Código.gs na versão ' + VERSAO_SERVIDOR + ', mas o servidor está na versão ' + d.versao + '. Cole o Código.gs novo, salve e publique uma Nova versão. Até lá, algumas ações podem não ser gravadas.';
   else if (d && !d.versao) txt = 'Atenção: o servidor (Código.gs) é de uma versão antiga. Cole o Código.gs novo, salve e publique uma Nova versão.';
   else if (S.avisoDiag) txt = S.avisoDiag;
-  av.textContent = txt; av.classList.toggle('hidden', !txt);
+  av.innerHTML = esc(txt) + botao; av.classList.toggle('hidden', !txt);
 }
 function mostrarErros(erros) {
   modal('Avisos', '<p class="mut">A operação foi concluída, com estes avisos:</p><ul class="pq">' + erros.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>', '<button class="btn pri" data-a="fecharModal">Entendi</button>', { cls: 'estreita' });
