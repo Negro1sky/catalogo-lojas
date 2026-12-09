@@ -1,5 +1,5 @@
 {
-  "atual": "2.4.0",
+  "atual": "2.5.0",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -42,6 +42,13 @@
       "data": "2026-12-08",
       "casca_minima": "1.0",
       "notas": "Como vende: preço por peça, conjunto, lote com valores por peça (com a partir de) ou sob consulta. Medidas e época nos itens. Categorias e estados pensados para antiquários nas lojas novas."
+    },
+    {
+      "versao": "2.5.0",
+      "ref": "7db34c5a54bd5ec50ec1c41777a0064cb72cb84a",
+      "data": "2026-12-09",
+      "casca_minima": "1.0",
+      "notas": "Cada item e cada combo agora tem link próprio e botões Compartilhar, Enviar no WhatsApp e Copiar link no site. Combos abrem numa página de detalhes, e o painel copia o link do combo."
     }
   ]
 }
