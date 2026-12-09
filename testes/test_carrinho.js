@@ -691,5 +691,17 @@ t('busca automática liga um gatilho de 15 minutos, sem duplicar', () => {
   assert.strictEqual(r.dados.entrada.automatica, true);
   delete amb.estado.props.MODO_PLATAFORMA;
 });
+console.log('\nCompartilhar item e combo');
+t('link ?p= e ?combo= chegam ao site para abrir o item ou o combo', () => {
+  amb.estado.arquivosProjeto = Object.assign({}, amb.estado.arquivosProjeto, { Catalogo: fs.readFileSync(path.join(RAIZ, 'sistema', 'Catalogo.html'), 'utf8') });
+  const cmb = rodar(S, 'getCatalogo').combos[0]; assert.ok(cmb && cmb.id, 'combo publicado');
+  const h1 = S.doGet({ parameter: { combo: cmb.id } }).getContent();
+  assert.ok(h1.indexOf('var COMBO_INICIAL = "' + cmb.id + '";') > 0, 'combo inicial no site');
+  assert.ok(h1.indexOf('var PRODUTO_INICIAL = "";') > 0);
+  const h2 = S.doGet({ parameter: { p: 'tf-001' } }).getContent();
+  assert.ok(h2.indexOf('var PRODUTO_INICIAL = "TF-001";') > 0 && h2.indexOf('var COMBO_INICIAL = "";') > 0);
+  const h3 = S.doGet({ parameter: { combo: '</script><b>' } }).getContent();
+  assert.ok(h3.indexOf('</script><b>') < 0, 'valor do link não quebra a página');
+});
 console.log('\n' + ok + ' ok, ' + falhas + ' falhas');
 process.exit(falhas ? 1 : 0);

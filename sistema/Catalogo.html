@@ -107,6 +107,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px) 140px;font-size:14
 .ok-box b{font-size:18px}
 .aviso{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;width:min(480px,calc(100% - 24px));box-shadow:0 8px 30px rgba(0,0,0,.25)}
 @media(max-width:520px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px}.nome{font-size:14px}.preco{font-size:18px}.acoes{grid-template-columns:1fr}.btn{font-size:14px;padding:8px 10px}.meta.desc{display:none}.topo{padding-top:20px}}
+.compartilhar{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.compartilhar .btn{flex:1 1 auto}
+.btn svg,.link-share svg{width:16px;height:16px;flex:none}
+.link-share{display:inline-flex;align-items:center;gap:6px;justify-content:center;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
+button.mosaico{border:0;padding:0;cursor:pointer;width:100%;font:inherit}
+.combo .nome{cursor:pointer}
+.combo-itens{display:grid;gap:6px}
+.combo-it{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;font:inherit;color:inherit}
+.combo-it img,.combo-it .sem{width:56px;height:56px;object-fit:cover;border-radius:8px;font-size:10px}
 @media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .15s}.card:hover{box-shadow:0 6px 24px rgba(30,26,23,.08)}}
 </style>
 </head>
@@ -121,6 +130,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px) 140px;font-size:14
 <script>
 var DADOS_INICIAIS = <?!= dadosJson ?>;
 var PRODUTO_INICIAL = <?!= produtoInicial ?>;
+var COMBO_INICIAL = <?!= comboInicial ?>;
 </script>
 <script>
 (function () {
@@ -129,6 +139,7 @@ var D = DADOS_INICIAIS || { produtos: [], combos: [], categorias: [], config: {}
 var st = { busca: '', cat: '', aba: '', sel: {}, cmb: {} };
 var CHAVE = 'liquidacao_orcamento', CHAVE_CMB = 'liquidacao_combos', CHAVE_MEUS = 'liquidacao_meus_pedidos', CHAVE_CONTATO = 'liquidacao_contato';
 var FMT = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+var ICONE_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 var ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 function $(s, r) { return (r || document).querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -176,6 +187,24 @@ function prod(cod) { for (var i = 0; i < D.produtos.length; i++) if (D.produtos[
 function whats() { return String(D.config.whatsapp || ''); }
 function wa(texto) { return 'https://wa.me/' + whats() + '?text=' + encodeURIComponent(texto); }
 function linkProduto(cod) { var u = D.config.url || ''; return u ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'p=' + encodeURIComponent(cod) : ''; }
+function linkCombo(id) { var u = D.config.url || ''; return u ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'combo=' + encodeURIComponent(id) : ''; }
+/* Compartilhar um item ou combo: no celular abre a lista de apps (WhatsApp, Instagram...); no computador copia o link. */
+function compartilhar(titulo, texto, link) {
+  if (!link) return;
+  if (navigator.share) { navigator.share({ title: titulo, text: texto, url: link }).catch(function () { }); return; }
+  copiar(link);
+}
+function textoCompartilharItem(p) { return p.nome + (p.modo === 'consulta' || p.aCombinar ? '' : ' (' + precoTxt(p, true) + ')') + (D.config.nome_loja ? ' na ' + D.config.nome_loja : ''); }
+function textoCompartilharCombo(c) { return 'Combo ' + c.nome + ' (' + brl(c.preco) + ')' + (D.config.nome_loja ? ' na ' + D.config.nome_loja : ''); }
+function waCompartilhar(tipo, id) {
+  var x = tipo === 'combo' ? combo(id) : prod(id); if (!x) return '';
+  return 'https://wa.me/?text=' + encodeURIComponent((tipo === 'combo' ? textoCompartilharCombo(x) + '\n' + linkCombo(id) : textoCompartilharItem(x) + '\n' + linkProduto(id)));
+}
+function botoesCompartilhar(tipo, id) {
+  return '<div class="compartilhar"><button class="btn sec" data-share="' + tipo + '" data-id="' + esc(id) + '">' + ICONE_SHARE + 'Compartilhar</button>' +
+    '<a class="btn sec" href="' + esc(waCompartilhar(tipo, id)) + '" target="_blank" rel="noopener">' + ICONE + 'Enviar no WhatsApp</a>' +
+    '<button class="btn sec" data-copiar="' + tipo + '" data-id="' + esc(id) + '">Copiar link</button></div>';
+}
 function msgInteresse(p) {
   var l = linkProduto(p.codigo);
   if (p.modo === 'consulta') return 'Olá! Vi no catálogo o item *' + p.codigo + ' - ' + p.nome + '*. Qual é o preço? Ainda está disponível?' + (l ? '\n' + l : '');
@@ -329,15 +358,16 @@ function render() {
       var comum = fotoComumCombo(c);
       var fotos = comum ? [{ foto: comum, nome: c.nome }] : c.itens.slice(0, 4);
       var desc = c.precoSeparado > c.preco ? Math.round((1 - c.preco / c.precoSeparado) * 100) : 0;
-      var texto = 'Olá! Tenho interesse no *Combo ' + c.nome + '* (' + brl(c.preco) + '):\n' + c.itens.map(function (i) { return '• ' + i.quantidade + '× ' + i.codigo + ' ' + i.nome; }).join('\n') + '\nAinda está disponível?';
+      var texto = msgCombo(c);
       var fimC = acabou(c);
-      return '<article class="combo' + (fimC ? ' esgotado' : '') + '"><div class="mosaico' + (fotos.length === 1 ? ' n1' : '') + '">' + fotos.map(function (i) { return img(i.foto, 400, i.nome); }).join('') + seloFim(c) + '</div><div class="cb"><h3 class="nome" style="cursor:default">' + esc(c.nome) + (desc ? '<span class="tag">−' + desc + '%</span>' : '') + '</h3>' +
+      return '<article class="combo' + (fimC ? ' esgotado' : '') + '"><button class="mosaico' + (fotos.length === 1 ? ' n1' : '') + '" data-detc="' + esc(c.id) + '" aria-label="Ver detalhes do combo ' + esc(c.nome) + '">' + fotos.map(function (i) { return img(i.foto, 400, i.nome); }).join('') + seloFim(c) + '</button><div class="cb"><h3 class="nome" data-detc="' + esc(c.id) + '">' + esc(c.nome) + (desc ? '<span class="tag">−' + desc + '%</span>' : '') + '</h3>' +
         (c.descricao ? '<div class="meta">' + esc(c.descricao) + '</div>' : '') +
         '<div class="meta">' + c.itens.map(function (i) { return i.quantidade + '× ' + esc(i.nome); }).join(' · ') + '</div>' +
         notaInteresse(c.itens.map(function (i) { return i.codigo; }), !fimC) +
         '<div class="preco">' + brl(c.preco) + (desc ? '<span class="de">' + brl(c.precoSeparado) + '</span>' : '') + '</div>' +
         '<div class="acoes"' + (fimC || !whats() ? ' style="grid-template-columns:1fr"' : '') + '>' + (fimC ? '<span class="btn fim">' + rotuloFim(c) + '</span>'
-          : (whats() ? btnInteresse(texto, 'Quero este combo') : '') + '<button class="btn sec" data-selc="' + esc(c.id) + '" aria-pressed="' + !!st.cmb[c.id] + '">' + (st.cmb[c.id] ? 'No carrinho ✓' : '+ Carrinho') + '</button>') + '</div></div></article>';
+          : (whats() ? btnInteresse(texto, 'Quero este combo') : '') + '<button class="btn sec" data-selc="' + esc(c.id) + '" aria-pressed="' + !!st.cmb[c.id] + '">' + (st.cmb[c.id] ? 'No carrinho ✓' : '+ Carrinho') + '</button>') + '</div>' +
+        (linkCombo(c.id) ? '<button class="link-share" data-share="combo" data-id="' + esc(c.id) + '">' + ICONE_SHARE + 'Compartilhar combo</button>' : '') + '</div></article>';
     }).join('') + '</div>';
   }
   if (soCombos) { $('#conteudo').innerHTML = h || '<p class="vazio">' + (q ? 'Nenhum combo com essa busca.' : 'Nenhum combo no momento.') + '</p>'; renderBarra(); return; }
@@ -387,7 +417,7 @@ function abrirDetalhe(cod) {
     notaInteresse([p.codigo], true) + (whats() ? btnInteresse(msgInteresse(p), rotuloInteresse(p)) : '') +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (p.disponivel > 1 ? '<span class="passo"><button data-q="-1" aria-label="Menos">−</button><span id="dq">' + q + '</span><button data-q="1" aria-label="Mais">+</button></span>' : '') +
     '<button class="btn sec" id="d-sel" aria-pressed="' + !!st.sel[cod] + '" style="flex:1">' + (st.sel[cod] ? 'Atualizar carrinho' : '+ Adicionar ao carrinho') + '</button></div>') +
-    (linkProduto(cod) ? '<button class="btn sec" id="d-link">Copiar link deste item</button>' : '') + '</div>');
+    (linkProduto(cod) ? botoesCompartilhar('item', cod) : '') + '</div>');
   var car = $('#car', f);
   if (fotos.length > 1) {
     car.addEventListener('scroll', function () { var i = Math.round(car.scrollLeft / car.clientWidth); Array.prototype.forEach.call(f.querySelectorAll('.pontos button'), function (b, k) { b.classList.toggle('on', k === i); }); });
@@ -398,8 +428,38 @@ function abrirDetalhe(cod) {
     if (b) { q = Math.max(1, Math.min(p.disponivel, q + +b.dataset.q)); $('#dq', f).textContent = q; }
   });
   if ($('#d-sel', f)) $('#d-sel', f).addEventListener('click', function () { st.sel[cod] = q; salvarSel(); render(); fechar(f); aviso('Adicionado ao carrinho. Quando terminar, toque em "Ver carrinho".'); });
-  var dl = $('#d-link', f); if (dl) dl.addEventListener('click', function () { copiar(linkProduto(cod)); });
 }
+function msgCombo(c) {
+  var l = linkCombo(c.id);
+  return 'Olá! Tenho interesse no *Combo ' + c.nome + '* (' + brl(c.preco) + '):\n' + c.itens.map(function (i) { return '• ' + i.quantidade + '× ' + i.codigo + ' ' + i.nome; }).join('\n') + '\nAinda está disponível?' + (l ? '\n' + l : '');
+}
+function abrirCombo(id) {
+  var c = combo(id); if (!c) return;
+  var comum = fotoComumCombo(c);
+  var fotos = comum ? [comum] : c.itens.map(function (i) { var p = prod(i.codigo); return [i.foto].concat(p ? p.fotos || [] : []); }).reduce(function (a, b) { return a.concat(b); }, []).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+  var desc = c.precoSeparado > c.preco ? Math.round((1 - c.preco / c.precoSeparado) * 100) : 0, fimC = acabou(c);
+  var f = camada('<div class="carrossel" id="car">' + (fotos.length ? fotos.map(function (r, i) { return img(r, 1200, c.nome + ' foto ' + (i + 1)); }).join('') : '<div class="sem" style="aspect-ratio:1;width:100%">Foto em breve</div>') + '</div>' +
+    (fotos.length > 1 ? '<div class="pontos">' + fotos.map(function (_, i) { return '<button data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Foto ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
+    '<div class="det"><span class="meta">Combo</span><h2>' + esc(c.nome) + (desc ? ' <span class="tag">−' + desc + '%</span>' : '') + '</h2>' +
+    (c.descricao ? '<p style="margin:0">' + esc(c.descricao) + '</p>' : '') +
+    '<div class="combo-itens">' + c.itens.map(function (i) { return '<button class="combo-it" data-det="' + esc(i.codigo) + '">' + img(i.foto, 200, i.nome) + '<span><b>' + i.quantidade + '× ' + esc(i.nome) + '</b><br><span class="meta">' + esc(i.codigo) + '</span></span></button>'; }).join('') + '</div>' +
+    '<div class="preco"' + (fimC ? ' style="color:var(--mut);text-decoration:line-through"' : '') + '>' + brl(c.preco) + (desc ? '<span class="de">' + brl(c.precoSeparado) + '</span>' : '') + '</div>' +
+    (fimC ? '<span class="btn fim">' + rotuloFim(c) + '</span>' :
+      notaInteresse(c.itens.map(function (i) { return i.codigo; }), true) + (whats() ? btnInteresse(msgCombo(c), 'Quero este combo') : '') +
+      '<button class="btn sec" id="d-selc" aria-pressed="' + !!st.cmb[c.id] + '">' + (st.cmb[c.id] ? 'No carrinho ✓ (tirar)' : '+ Adicionar ao carrinho') + '</button>') +
+    (linkCombo(c.id) ? botoesCompartilhar('combo', c.id) : '') + '</div>');
+  var car = $('#car', f);
+  if (fotos.length > 1) {
+    car.addEventListener('scroll', function () { var i = Math.round(car.scrollLeft / car.clientWidth); Array.prototype.forEach.call(f.querySelectorAll('.pontos button'), function (b, k) { b.classList.toggle('on', k === i); }); });
+    f.querySelector('.pontos').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) car.scrollTo({ left: car.clientWidth * +b.dataset.i, behavior: 'smooth' }); });
+  }
+  var bs = $('#d-selc', f);
+  if (bs) bs.addEventListener('click', function () {
+    var tinha = !!st.cmb[c.id]; if (tinha) delete st.cmb[c.id]; else st.cmb[c.id] = 1;
+    salvarSel(); render(); fechar(f); aviso(tinha ? 'Combo tirado do carrinho.' : 'Combo no carrinho. Quando terminar, toque em "Ver carrinho".');
+  });
+}
+function comboPorIdLivre(id) { id = String(id || '').toLowerCase(); for (var i = 0; i < (D.combos || []).length; i++) if (String(D.combos[i].id).toLowerCase() === id) return D.combos[i]; return null; }
 function copiar(t) {
   function velho() { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove(); return ok; }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { aviso('Link copiado.'); }, function () { aviso(velho() ? 'Link copiado.' : t); });
@@ -530,7 +590,17 @@ function msgOrc() {
 }
 
 document.addEventListener('click', function (e) {
-  var d = e.target.closest('[data-det]'); if (d) { abrirDetalhe(d.dataset.det); return; }
+  var d = e.target.closest('[data-det]'); if (d) { if (d.closest('.folha')) fechar(); abrirDetalhe(d.dataset.det); return; }
+  var dc = e.target.closest('[data-detc]'); if (dc) { abrirCombo(dc.dataset.detc); return; }
+  var sh = e.target.closest('[data-share],[data-copiar]');
+  if (sh) {
+    var ehCombo = (sh.dataset.share || sh.dataset.copiar) === 'combo';
+    var alvo = ehCombo ? combo(sh.dataset.id) : prod(sh.dataset.id); if (!alvo) return;
+    var link = ehCombo ? linkCombo(alvo.id) : linkProduto(alvo.codigo), txt = ehCombo ? textoCompartilharCombo(alvo) : textoCompartilharItem(alvo);
+    if (sh.dataset.copiar) { e.preventDefault(); copiar(link); }
+    else { e.preventDefault(); compartilhar(txt, txt, link); }
+    return;
+  }
   var s = e.target.closest('[data-sel]');
   if (s) { var c = s.dataset.sel; if (st.sel[c]) delete st.sel[c]; else st.sel[c] = 1; salvarSel(); render(); return; }
   var sc = e.target.closest('[data-selc]');
@@ -559,6 +629,10 @@ lerSel(); ajustarSel(); renderTopo(); renderChips(); render();
 if (PRODUTO_INICIAL) {
   if (prod(PRODUTO_INICIAL)) abrirDetalhe(PRODUTO_INICIAL);
   else aviso('Esse item já foi vendido ou reservado. Veja o que ainda está disponível.');
+} else if (COMBO_INICIAL) {
+  var cbIni = comboPorIdLivre(COMBO_INICIAL);
+  if (cbIni) abrirCombo(cbIni.id);
+  else aviso('Esse combo não está mais disponível. Veja o que ainda está no catálogo.');
 }
 })();
 </script>

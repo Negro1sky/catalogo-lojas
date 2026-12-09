@@ -279,7 +279,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.4.0</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.5.0</p>
   </form>
 </section>
 
@@ -327,8 +327,8 @@ var S = {
 };
 function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.4.0';
-var VERSAO_SERVIDOR = '2.4.0'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.5.0';
+var VERSAO_SERVIDOR = '2.5.0'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -385,6 +385,7 @@ function categorias() {
 function estados() { return String((S.data && S.data.config.estados) || '').split(/\n|\|/).map(function (s) { return s.trim(); }).filter(Boolean); }
 function prod(cod) { return S.data.produtos.find(function (p) { return p.codigo === cod; }); }
 function linkProduto(cod) { var u = S.data.urlCatalogo || ''; return u ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'p=' + encodeURIComponent(cod) : ''; }
+function linkCombo(id) { var u = S.data.urlCatalogo || ''; return u ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'combo=' + encodeURIComponent(id) : ''; }
 
 function toast(msg, tipo, ms) {
   var el = document.createElement('div'); el.className = 't' + (tipo === 'erro' ? ' erro' : ''); el.textContent = msg;
@@ -572,6 +573,12 @@ ACOES.fecharModal = function () { fecharModal(); };
 ACOES.recarregar = function () { acao('carregar', {}, { silencioso: true }).then(function (r) { if (r) toast('Dados atualizados.'); }); };
 ACOES.sair = function () { sair(false); };
 ACOES.copiarTexto = function (el) { var alvo = document.getElementById(el.dataset.alvo); copiar(alvo ? (alvo.value != null && alvo.tagName !== 'DIV' ? alvo.value : alvo.textContent) : el.dataset.texto || ''); };
+ACOES.copiarLinkCombo = function (el) {
+  var c = comboSalvo(el.dataset.id), l = linkCombo(el.dataset.id);
+  if (!l) { toast('Defina o link do catálogo em Ajustes.', 'erro'); return; }
+  if (c && !c.publico) toast('Atenção: este combo está como Só interno. O link só funciona depois de marcar Mostrar no catálogo.', 'erro', 7000);
+  copiar(l);
+};
 ACOES.copiarLink = function (el) { var l = linkProduto(el.dataset.cod); if (!l) { toast('Defina o link do catálogo em Ajustes.', 'erro'); return; } copiar(l); };
 
 /* ================= PAINEL ================= */
@@ -1880,7 +1887,7 @@ function renderCbSalvos() {
     return '<div class="vc"><div class="vc-top"><b>' + esc(c.nome) + '</b><span class="mut pq">' + esc(c.id) + '</span>' + (c.publico ? '<span class="pill st-Disponível">No catálogo</span>' : '<span class="pill">Só interno</span>') + (s.estoqueOk ? '' : '<span class="pill st-Pendente">Estoque insuficiente</span>') + '</div>' +
       '<div class="pq">' + c.lista.map(function (i) { var p = prod(i.codigo); return i.quantidade + '× ' + esc(i.codigo) + (p ? ' ' + esc(p.nome) : ' (excluído)'); }).join(' · ') + '</div>' +
       '<div class="vc-val"><span>Separado <b>' + brl(s.anun) + '</b></span><span>Combo <b>' + brl(s.final) + '</b></span><span class="mut">Desconto ' + brl(s.desc) + ' (' + pct(s.descPct) + ')</span></div>' +
-      '<div class="vc-ac"><button class="btn peq" data-a="cbEditar" data-id="' + esc(c.id) + '">Editar ou vender</button><button class="btn peq" data-a="cbDivulgar" data-id="' + esc(c.id) + '">Divulgar</button><button class="btn peq perigo" data-a="cbExcluir" data-id="' + esc(c.id) + '">Excluir</button></div></div>';
+      '<div class="vc-ac"><button class="btn peq" data-a="cbEditar" data-id="' + esc(c.id) + '">Editar ou vender</button><button class="btn peq" data-a="cbDivulgar" data-id="' + esc(c.id) + '">Divulgar</button>' + (c.publico ? '<button class="btn peq" data-a="copiarLinkCombo" data-id="' + esc(c.id) + '">Copiar link</button>' : '') + '<button class="btn peq perigo" data-a="cbExcluir" data-id="' + esc(c.id) + '">Excluir</button></div></div>';
   }).join('') + '</div>';
 }
 function comboSalvo(id) { return S.data.combos.find(function (c) { return c.id === id; }); }
@@ -2230,7 +2237,7 @@ function renderDivulgacao() {
   } else if (d.tipo === 'combo') {
     h += '<div class="div-g"><div class="cartao"><label>Combo salvo<select id="dv-c"><option value="">Escolha um combo</option>' + S.data.combos.map(function (c) { return opt(c.id, d.comboId, c.nome); }).join('') + '</select></label>' +
       (S.data.combos.length ? '' : '<p class="vazio">Salve um combo na aba Combos para divulgar aqui.</p>') +
-      (d.comboId ? '<div class="grupo-bt" style="margin-top:12px"><button class="btn" data-a="divTxt" data-k="combo">Texto do anúncio</button><button class="btn pri" data-a="divArte" data-f="story">Imagem Stories 1080×1920</button><button class="btn pri" data-a="divArte" data-f="feed">Imagem feed 1080×1350</button></div>' : '') +
+      (d.comboId ? '<div class="grupo-bt" style="margin-top:12px"><button class="btn" data-a="divTxt" data-k="combo">Texto do anúncio</button><button class="btn" data-a="copiarLinkCombo" data-id="' + esc(d.comboId) + '">Copiar link do combo</button><button class="btn pri" data-a="divArte" data-f="story">Imagem Stories 1080×1920</button><button class="btn pri" data-a="divArte" data-f="feed">Imagem feed 1080×1350</button></div>' : '') +
       '<div id="dv-txt"></div></div><div id="dv-arte"></div></div>';
   } else {
     var url = S.data.urlCatalogo || '';
@@ -2280,6 +2287,7 @@ function textoCombo(c) {
   if (s.desc > 0.004) L.push('Separado: ' + brl(s.anun), 'No combo: ' + brl(s.final) + ' (economia de ' + brl(s.desc) + ')');
   else L.push('Valor do combo: ' + brl(s.final));
   if (cfg.local_retirada) L.push('', 'Retirada: ' + cfg.local_retirada);
+  if (c.publico && linkCombo(c.id)) L.push('', 'Fotos e detalhes: ' + linkCombo(c.id));
   L.push('', 'Chama no WhatsApp' + (w ? ' ' + w : '') + ' e fala "Combo ' + c.nome + '".');
   return L.join('\n');
 }

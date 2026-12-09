@@ -21,8 +21,8 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.4.0'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.4.0'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.5.0'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.5.0'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
@@ -571,6 +571,7 @@ function doGet(e) {
   var t = srcC ? HtmlService.createTemplate(srcC) : HtmlService.createTemplateFromFile('Catalogo');
   t.dadosJson = jsonSeguro_(dados);
   t.produtoInicial = jsonSeguro_(String(p.p || p.produto || '').toUpperCase().slice(0, 30));
+  t.comboInicial = jsonSeguro_(String(p.c || p.combo || '').trim().slice(0, 30));
   var nome = (dados.config && dados.config.nome_loja) || 'Catálogo';
   var saida = t.evaluate()
     .setTitle(nome)
