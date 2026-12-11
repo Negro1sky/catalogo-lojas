@@ -1,5 +1,5 @@
 {
-  "atual": "2.7.0",
+  "atual": "2.8.0",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -70,6 +70,13 @@
       "data": "2026-12-11",
       "casca_minima": "1.0",
       "notas": "Promoções: combos acompanham o desconto, item ou combo pode ficar fora da promoção, a faixa do site mostra Até X% de desconto e os preços com promoção ficam no real inteiro."
+    },
+    {
+      "versao": "2.8.0",
+      "ref": "9ce8c01903c16e7448ac89269729b3911990239b",
+      "data": "2026-12-11",
+      "casca_minima": "1.0",
+      "notas": "Desconto próprio por item: na ficha do item dá para pôr um % que vale no lugar do desconto da categoria. Em Ajustes > Promoções aparece a lista desses itens."
     }
   ]
 }
