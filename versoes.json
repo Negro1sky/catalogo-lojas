@@ -1,5 +1,5 @@
 {
-  "atual": "2.6.0",
+  "atual": "2.7.0",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -63,6 +63,13 @@
       "data": "2026-12-11",
       "casca_minima": "1.0",
       "notas": "Promoções por categoria: em Ajustes > Promoções, escolha um desconto em % para cada categoria. O site mostra o preço antigo riscado, o novo e a etiqueta, e o preço original volta quando a promoção sai."
+    },
+    {
+      "versao": "2.7.0",
+      "ref": "b37d90b0cdbdc294bda5c634489f273c122e57d0",
+      "data": "2026-12-11",
+      "casca_minima": "1.0",
+      "notas": "Promoções: combos acompanham o desconto, item ou combo pode ficar fora da promoção, a faixa do site mostra Até X% de desconto e os preços com promoção ficam no real inteiro."
     }
   ]
 }
