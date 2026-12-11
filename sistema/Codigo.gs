@@ -21,14 +21,14 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.7.0'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.7.0'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.8.0'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.8.0'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
 var FUNCOES_PUBLICAS = ['getCatalogo', 'login', 'api', 'fecharCarrinho'];
 /* Funções deste arquivo. Se o projeto tiver outras, o diagnóstico avisa (código de outro arquivo pode atrapalhar). */
-var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarPromoCombo_,aplicarPromo_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,comoVende_,compartilharEntrada_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarModo_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,precoRotulo_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promocoes_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
+var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarPromoCombo_,aplicarPromo_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,comoVende_,compartilharEntrada_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,descontoProprio_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarModo_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,precoRotulo_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promocoes_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
 
 var ABA = {
   PRODUTOS: 'Produtos',
@@ -43,7 +43,7 @@ var ABA = {
 var COLUNAS = {
   Produtos: ['codigo', 'nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'preco_ideal', 'preco_minimo', 'preco_anunciado',
     'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'criado_em', 'atualizado_em', 'preco_a_combinar', 'site_vendido',
-    'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'fora_promocao'],
+    'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'fora_promocao', 'desconto_proprio'],
   Vendas: ['id', 'data', 'tipo', 'combo_nome', 'status', 'comprador', 'contato', 'valor_total', 'valor_recebido', 'reservado_ate',
     'data_venda', 'data_entrega', 'observacoes', 'motivo_cancelamento', 'registrado_por', 'atualizado_em', 'forma_pagamento', 'canal', 'parcelas', 'valor_cobrado', 'taxa_cartao'],
   ItensVenda: ['venda_id', 'codigo', 'quantidade', 'preco_ideal_un', 'preco_minimo_un', 'preco_anunciado_un', 'valor_linha'],
@@ -127,6 +127,14 @@ function problemasPreco_(p, campos) {
   return { erros: erros, avisos: avisos };
 }
 
+/** Desconto próprio do item: '' (usa o da categoria) ou um número inteiro de 0 a 90. */
+function descontoProprio_(v) {
+  var t = String(v === null || v === undefined ? '' : v).replace('%', '').replace(',', '.').trim();
+  if (t === '') return '';
+  var n = Number(t);
+  return isFinite(n) && n >= 0 && n <= 90 ? Math.round(n) : '';
+}
+
 /** Promoções por categoria: { 'Móveis': 20 }. Só entram descontos entre 1% e 90%. */
 function promocoes_(cfg) {
   var bruto = cfg && cfg.promocoes, o = {};
@@ -147,8 +155,9 @@ function promocoes_(cfg) {
  * Itens com preço fixo (por peça e conjunto) ganham o desconto; lote e sob consulta só a etiqueta.
  */
 function aplicarPromo_(p, promos) {
-  /* item marcado "Fica fora da promoção" não tem desconto (nem dentro dos combos) */
-  var pct = p.fora_promocao ? 0 : promos[String(p.categoria || '').trim()] || 0;
+  /* item marcado "Fica fora da promoção" não tem desconto (nem dentro dos combos);
+     desconto próprio do item, quando preenchido, vale no lugar do da categoria */
+  var pct = p.fora_promocao ? 0 : (p.desconto_proprio !== '' ? p.desconto_proprio : promos[String(p.categoria || '').trim()] || 0);
   var fixo = !p.preco_a_combinar && p.preco_anunciado > 0, f = 1 - pct / 100;
   p.promo_pct = pct;
   /* preços com promoção são arredondados para o real inteiro */
@@ -262,7 +271,7 @@ function textoPagamentoSite_(cfg) {
 var STATUS_VENDA = ['Reservado', 'Vendido', 'Entregue', 'Cancelado'];
 var CAMPOS_PRODUTO = ['nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'preco_ideal', 'preco_minimo', 'preco_anunciado',
   'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'preco_a_combinar', 'site_vendido',
-  'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'fora_promocao'];
+  'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'fora_promocao', 'desconto_proprio'];
 var CHAVE_CACHE_CATALOGO = 'catalogo_v1';
 var PASTAS = { FOTOS: 'Fotos dos produtos', AMBIENTES: 'Fotos dos ambientes', DIVULGACAO: 'Divulgação', BACKUPS: 'Backups', MARCA: 'Marca da loja' };
 
@@ -1149,6 +1158,7 @@ function montarBase_(produtos, vendas, itens, combos, config) {
     p.epoca = String(p.epoca == null ? '' : p.epoca).trim();
     p.como_vende = comoVende_(p);
     p.fora_promocao = verdadeiro_(p.fora_promocao);
+    p.desconto_proprio = descontoProprio_(p.desconto_proprio);
     aplicarPromo_(p, promos);
     p.revisao = /pend/i.test(String(p.revisao || '')) ? 'Pendente' : 'OK';
     p.qtd_reservada = 0; p.qtd_vendida = 0; p.qtd_entregue = 0; p.valor_vendido = 0;
@@ -1662,6 +1672,11 @@ function aplicarCamposProduto_(alvo, origem) {
     else if (c === 'medidas') v = limparTextoIA_(v, 80);
     else if (c === 'epoca') v = limparTextoIA_(v, 60);
     else if (c === 'fora_promocao') v = verdadeiro_(v) ? 'sim' : '';
+    else if (c === 'desconto_proprio') {
+      var dt = String(v === null || v === undefined ? '' : v).replace('%', '').replace(',', '.').trim();
+      if (dt === '') v = '';
+      else { var dn = Number(dt); if (!isFinite(dn) || dn < 0 || dn > 90) throw new Error('O desconto do item tem que ficar entre 0% e 90% (ou vazio para usar o da categoria).'); v = Math.round(dn); }
+    }
     else if (c.indexOf('preco_') === 0) v = r2_(Math.max(0, num_(v)));
     else if (c === 'publicar') v = (v === '' || v === null || v === undefined) ? true : verdadeiro_(v);
     else if (c === 'revisao') v = /pend/i.test(String(v || '')) ? 'Pendente' : 'OK';

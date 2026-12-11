@@ -84,6 +84,28 @@ t('preço com promoção arredonda para o real inteiro', () => {
   const p = rodar(S, 'getCatalogo').produtos.find(x => x.codigo === 'TF-008');
   assert.strictEqual(p.preco, 152); assert.strictEqual(p.precoAntigo, 217.36);
 });
+t('desconto próprio do item vale no lugar do da categoria', () => {
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-009', desconto_proprio: '35' } });
+  let c = rodar(S, 'getCatalogo'), p = c.produtos.find(x => x.codigo === 'TF-009');
+  assert.strictEqual(p.preco, 195); assert.strictEqual(p.precoAntigo, 300); assert.strictEqual(p.desconto, 35);
+  assert.strictEqual(c.promoMax, 35, 'faixa conta o desconto próprio');
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-009', desconto_proprio: '0' } });
+  p = rodar(S, 'getCatalogo').produtos.find(x => x.codigo === 'TF-009'); assert.strictEqual(p.preco, 300); assert.strictEqual(p.desconto, 0);
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-009', desconto_proprio: '' } });
+  p = rodar(S, 'getCatalogo').produtos.find(x => x.codigo === 'TF-009'); assert.strictEqual(p.preco, 240, 'vazio volta para os 20% da categoria');
+  assert.throws(() => S.api(token, 'salvarProduto', { produto: { codigo: 'TF-009', desconto_proprio: '95' } }), /0% e 90%/);
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-009', desconto_proprio: '50', fora_promocao: true } });
+  p = rodar(S, 'getCatalogo').produtos.find(x => x.codigo === 'TF-009'); assert.strictEqual(p.preco, 300, 'fora da promoção vence o desconto próprio');
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-009', desconto_proprio: '', fora_promocao: false } });
+});
+t('desconto próprio entra na conta do combo', () => {
+  rodar(S, 'api', token, 'salvarConfig', { config: { promocoes: JSON.stringify({ 'Móveis': 20, 'Iluminação': 30 }) } });
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-007', desconto_proprio: 10 } });
+  const k = rodar(S, 'getCatalogo').combos.find(x => x.nome === 'Sala');
+  assert.strictEqual(k.preco, 720, '500 vira 350 e 500 vira 450: 1.000 vira 800, combo 900 vira 720');
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-007', desconto_proprio: '' } });
+  rodar(S, 'api', token, 'salvarConfig', { config: { promocoes: JSON.stringify({ 'Móveis': 20, 'Tapetes e têxteis': 30 }) } });
+});
 t('preço original continua guardado na planilha', () => {
   assert.strictEqual(precoPlanilha('TF-001'), 1000);
   rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-001', nome: 'Cômoda antiga' } });

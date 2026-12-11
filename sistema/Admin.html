@@ -280,7 +280,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.7.0</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.8.0</p>
   </form>
 </section>
 
@@ -328,8 +328,8 @@ var S = {
 };
 function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null, fora_promocao: false }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.7.0';
-var VERSAO_SERVIDOR = '2.7.0'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.8.0';
+var VERSAO_SERVIDOR = '2.8.0'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -753,7 +753,9 @@ function promosCfg() {
   return o;
 }
 function foraPromo(x) { return !!x && (x.fora_promocao === true || /^(sim|true)$/i.test(String(x.fora_promocao || ''))); }
-function promoPct(p) { return p && !foraPromo(p) ? promosCfg()[String(p.categoria || '').trim()] || 0 : 0; }
+/* desconto próprio do item: '' usa o da categoria; número de 0 a 90 vale no lugar dele */
+function descProprio(p) { var t = String(p && p.desconto_proprio != null ? p.desconto_proprio : '').replace('%', '').replace(',', '.').trim(); if (t === '') return ''; var n = Number(t); return isFinite(n) && n >= 0 && n <= 90 ? Math.round(n) : ''; }
+function promoPct(p) { if (!p || foraPromo(p)) return 0; var d = descProprio(p); return d !== '' ? d : promosCfg()[String(p.categoria || '').trim()] || 0; }
 function temPromoPreco(p) { return promoPct(p) > 0 && !p.preco_a_combinar && num(p.preco_anunciado) > 0; }
 function fatorPromo(p) { return temPromoPreco(p) ? 1 - promoPct(p) / 100 : 1; }
 function pillPromo(p) { var n = promoPct(p); return n ? ' <span class="pill st-Promo" title="Promoção da categoria ' + esc(p.categoria) + '">−' + n + '%' + (temPromoPreco(p) ? ' · ' + brl(precoVenda(p)) : '') + '</span>' : ''; }
@@ -1020,6 +1022,7 @@ function abrirProduto(cod, preset) {
     '<div id="fp-aviso"></div>' +
     '<label class="chk"><input type="checkbox" id="fp-pub"' + (p.publicar ? ' checked' : '') + '> Mostrar no site</label>' +
     '<label class="chk"><input type="checkbox" id="fp-fpromo"' + (foraPromo(p) ? ' checked' : '') + '> Fica fora da promoção (sem desconto, nem dentro dos combos)</label>' +
+    '<label style="max-width:320px">Desconto deste item (%, opcional)<input id="fp-dprop" inputmode="numeric" value="' + (descProprio(p) === '' ? '' : descProprio(p)) + '" placeholder="' + esc('vazio: usa o da categoria' + (promosCfg()[String(p.categoria || '').trim()] ? ' (' + promosCfg()[String(p.categoria || '').trim()] + '%)' : '')) + '"></label>' +
     '<label>Quando vender tudo<select id="fp-sv">' + opt('', p.site_vendido || '', 'Seguir a regra da loja (hoje: ' + (mostrarVendidos() ? 'continua no site com a marca Vendido' : 'sai do site') + ')') + opt('mostrar', p.site_vendido || '', 'Continuar no site com a marca Vendido') + opt('esconder', p.site_vendido || '', 'Sair do site') + '</select></label>' +
     (pend ? blocoPend : '') +
     (novo ? '' : '<div class="qtds"><div>Disponível<b>' + p.qtd_disponivel + '</b></div><div>Reservada<b>' + p.qtd_reservada + '</b></div><div>Vendida<b>' + p.qtd_vendida + '</b></div><div>Entregue<b>' + p.qtd_entregue + '</b></div><div>Valor das vendas<b>' + brl(p.valor_vendido) + '</b></div></div>') +
@@ -1131,7 +1134,7 @@ function lerFicha(m) {
     pecas_conjunto: $('#fp-modo', m).value === 'conjunto' ? Math.max(0, Math.round(num($('#fp-pecas', m).value))) : 0,
     preco_a_partir: $('#fp-modo', m).value === 'lote' ? r2($('#fp-apartir', m).value) : 0,
     medidas: $('#fp-med', m).value.trim(), epoca: $('#fp-epoca', m).value.trim(),
-    publicar: $('#fp-pub', m).checked, fora_promocao: $('#fp-fpromo', m).checked, site_vendido: $('#fp-sv', m).value, revisao: $('#fp-rev', m).checked ? 'Pendente' : 'OK', motivo_revisao: $('#fp-rev', m).checked ? $('#fp-motivo', m).value.trim() : '',
+    publicar: $('#fp-pub', m).checked, fora_promocao: $('#fp-fpromo', m).checked, desconto_proprio: $('#fp-dprop', m).value.replace('%', '').trim(), site_vendido: $('#fp-sv', m).value, revisao: $('#fp-rev', m).checked ? 'Pendente' : 'OK', motivo_revisao: $('#fp-rev', m).checked ? $('#fp-motivo', m).value.trim() : '',
     foto_origem: $('#fp-origem', m).value.trim(), observacoes: $('#fp-obs', m).value.trim()
   };
 }
@@ -2982,9 +2985,9 @@ function cartaoPromocoes() {
     var n = S.data.produtos.filter(function (p) { return p.categoria === c && p.qtd_disponivel > 0; }).length;
     return '<tr><td>' + esc(c) + ' <span class="mut pq">(' + n + (n === 1 ? ' item à venda' : ' itens à venda') + ')</span></td><td class="n"><input data-promo="' + esc(c) + '" inputmode="numeric" placeholder="0" value="' + (pr[c] || '') + '" aria-label="Desconto em ' + esc(c) + ', em %" style="width:80px"></td></tr>';
   }).join('');
-  return '<div class="cartao" id="pr-card"><h3>Promoções</h3><p class="mut pq" style="margin-top:0">Desconto em % (de 0 a 90) para cada categoria. Vale para itens com preço por peça ou de conjunto: o site mostra o preço antigo riscado, o novo e uma etiqueta com o %, e o mínimo cai na mesma proporção. Itens "lote" e "sob consulta" ganham só a etiqueta. Combos caem na mesma proporção que a soma dos itens. Preços com promoção ficam no real inteiro. O preço de cada item continua guardado e volta sozinho quando a promoção sai.</p>' +
+  return '<div class="cartao" id="pr-card"><h3>Promoções</h3><p class="mut pq" style="margin-top:0">Desconto em % (de 0 a 90) para cada categoria. Vale para itens com preço por peça ou de conjunto: o site mostra o preço antigo riscado, o novo e uma etiqueta com o %, e o mínimo cai na mesma proporção. Itens "lote" e "sob consulta" ganham só a etiqueta. Na ficha de cada item dá para pôr um desconto próprio, que vale no lugar do da categoria. Combos caem na mesma proporção que a soma dos itens. Preços com promoção ficam no real inteiro. O preço de cada item continua guardado e volta sozinho quando a promoção sai.</p>' +
     (ativas ? '<div class="info-box pq" style="margin-top:0">' + ativas + (ativas === 1 ? ' promoção ativa.' : ' promoções ativas.') + '</div>' : '') +
-    htmlForaPromo() +
+    htmlForaPromo() + htmlDescProprio() +
     '<div class="tabela-w"><table><thead><tr><th>Categoria</th><th class="n">Desconto (%)</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
     '<div class="grupo-bt" style="margin-top:10px"><button class="btn pri" data-a="salvarPromocoes">Salvar promoções</button><button class="btn" data-a="zerarPromocoes"' + (ativas ? '' : ' disabled') + '>Zerar todas</button></div></div>';
 }
@@ -2996,6 +2999,13 @@ function htmlForaPromo() {
   return '<details class="pq" style="margin:0 0 10px"><summary><b>' + txt + '</b> (ver quais)</summary><ul style="margin:6px 0 0;padding-left:18px">' +
     its.map(function (p) { return '<li><button class="link" data-a="abrirProduto" data-cod="' + esc(p.codigo) + '" style="padding:0">' + esc(p.codigo) + ' ' + esc(p.nome) + '</button> <span class="mut">(' + esc(p.categoria) + ')</span></li>'; }).join('') +
     cbs.map(function (c) { return '<li><button class="link" data-a="cbEditarIr" data-id="' + esc(c.id) + '" style="padding:0">Combo ' + esc(c.nome) + '</button> <span class="mut">(' + esc(c.id) + ')</span></li>'; }).join('') + '</ul></details>';
+}
+/* Itens com desconto próprio (na ficha do item), que vale no lugar do da categoria. */
+function htmlDescProprio() {
+  var its = S.data.produtos.filter(function (p) { return descProprio(p) !== '' && !foraPromo(p); });
+  if (!its.length) return '<p class="mut pq" style="margin:0 0 10px">Nenhum item com desconto próprio. Para dar a um item um desconto diferente do da categoria, preencha "Desconto deste item" na ficha dele.</p>';
+  return '<details class="pq" style="margin:0 0 10px"><summary><b>' + its.length + (its.length === 1 ? ' item com desconto próprio' : ' itens com desconto próprio') + '</b> (ver quais)</summary><ul style="margin:6px 0 0;padding-left:18px">' +
+    its.map(function (p) { return '<li><button class="link" data-a="abrirProduto" data-cod="' + esc(p.codigo) + '" style="padding:0">' + esc(p.codigo) + ' ' + esc(p.nome) + '</button> <b>' + descProprio(p) + '%</b> <span class="mut">(' + esc(p.categoria) + ': ' + (promosCfg()[String(p.categoria || '').trim()] || 0) + '%)</span></li>'; }).join('') + '</ul></details>';
 }
 ACOES.cbEditarIr = function (el) { ACOES.cbEditar(el); irPara('combos'); };
 ACOES.salvarPromocoes = function () {
@@ -3009,7 +3019,7 @@ ACOES.salvarPromocoes = function () {
   acao('salvarConfig', { config: { promocoes: JSON.stringify(o) } });
 };
 ACOES.zerarPromocoes = function () {
-  confirmar('Tirar todas as promoções? Os preços voltam ao valor original na hora, no site e no painel.', { ok: 'Zerar todas' }).then(function (sim) {
+  confirmar('Tirar as promoções de todas as categorias? Os preços voltam ao valor original na hora, no site e no painel.' + (S.data.produtos.some(function (p) { return descProprio(p) !== '' && !foraPromo(p); }) ? '\n\nItens com desconto próprio continuam com ele. Para tirar, apague o desconto na ficha do item.' : ''), { ok: 'Zerar todas' }).then(function (sim) {
     if (sim) acao('salvarConfig', { config: { promocoes: '' } });
   });
 };
