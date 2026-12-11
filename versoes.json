@@ -1,5 +1,5 @@
 {
-  "atual": "2.5.1",
+  "atual": "2.6.0",
   "versoes": [
     {
       "versao": "2.1.0",
@@ -56,6 +56,13 @@
       "data": "2026-12-09",
       "casca_minima": "1.0",
       "notas": "Quando o sistema é atualizado com o painel aberto, o painel agora mostra o aviso da versão nova com o botão Recarregar o painel."
+    },
+    {
+      "versao": "2.6.0",
+      "ref": "618a559bc487e5fbc328b7639d30f9546b0d27f1",
+      "data": "2026-12-11",
+      "casca_minima": "1.0",
+      "notas": "Promoções por categoria: em Ajustes > Promoções, escolha um desconto em % para cada categoria. O site mostra o preço antigo riscado, o novo e a etiqueta, e o preço original volta quando a promoção sai."
     }
   ]
 }
