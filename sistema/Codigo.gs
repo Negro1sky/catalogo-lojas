@@ -21,14 +21,14 @@
  * ============================================================
  */
 
-var APP_VERSAO = '2.6.0'; /* versão que o painel confere (só muda quando o painel também muda) */
-var APP_REVISAO = '2.6.0'; /* revisão deste arquivo, aparece no título do painel */
+var APP_VERSAO = '2.7.0'; /* versão que o painel confere (só muda quando o painel também muda) */
+var APP_REVISAO = '2.7.0'; /* revisão deste arquivo, aparece no título do painel */
 /* Planilha fixa (opcional). Vazio: usa a planilha onde o projeto está (propriedade SPREADSHEET_ID). */
 var ID_PLANILHA = '';
 /* Funções que o site e o painel chamam direto (o instalador só deixa chamar estas). */
 var FUNCOES_PUBLICAS = ['getCatalogo', 'login', 'api', 'fecharCarrinho'];
 /* Funções deste arquivo. Se o projeto tiver outras, o diagnóstico avisa (código de outro arquivo pode atrapalhar). */
-var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarPromo_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,comoVende_,compartilharEntrada_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarModo_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,precoRotulo_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promocoes_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
+var FUNCOES_DO_SISTEMA = 'aba_,abasSite_,adicionarObjetos_,api,aplicarCamposProduto_,aplicarPagamento_,aplicarPromoCombo_,aplicarPromo_,aplicarRespostaIA_,aplicarSugestao_,apresentacaoIA_,arquivoDeDataUrl_,assinar_,ativo_,atualizarSistemaAcao_,atualizarVenda_,backupAutomatico,backup_,blobFoto_,bytesHex_,cabecalho_,calcPagamento_,canalVenda_,carregarBase_,catalogoPublico_,celula_,chamarIA_,chaveAssinatura_,checarEstoque_,codigoIA_,comoVende_,compartilharEntrada_,conferirPrecoImportado_,configurar_,criarItemFoto_,criarToken_,daListaOuTexto_,dadosAdmin_,dataMaisDias_,datasFechadas_,definirSenha_,diagnostico_,doGet,editarItensVenda_,entradaAutomatica,erroIA_,escolherDaLista_,excluirCombo_,excluirLinhas_,excluirProduto_,executarAcao_,fecharCarrinho,formaPagamento_,formatarWhats_,fotoBase64_,fuso_,garantirAba_,garantirColunas_,gerarPdf_,getCatalogo,gradeVisitas_,hashSenha_,hoje_,htmlDoSistema_,iaConfig_,iaStatus_,importarEntradaAcao_,importarEntrada_,importarProdutos_,infoSistema_,interessePorProduto_,intervaloHoras_,itemDaEntrada_,janelaVisita_,jsonSeguro_,lerConfig_,lerJsonIA_,lerListaIA_,lerObjetos_,ligarEntradaAuto_,ligarGatilhoEntrada_,ligarVendaAVisita_,limparTextoIA_,limpar_,linhaDe_,listaConfig_,listaFotos_,login,mapaFotosDrive_,menuAtivarBackupDiario,menuAtivarEntrada,menuBackup,menuBuscarEntrada,menuConfigurar,menuDefinirSenha,menuLinks,menuPlataforma,mesclarProdutos_,modoPagamento_,modoPlataforma_,moeda_,montarBase_,montarCatalogo_,normStatus_,normalizarAvulsos_,normalizarItens_,normalizarModo_,normalizarPedido_,normalizarSugestao_,normalizarWhats_,num_,onOpen,parcelasVenda_,parseDataCliente_,pastaEntrada_,pastaRaiz_,pasta_,pedidoStatus_,pedidosAtivos_,precoRotulo_,prefixoDoNome_,prefixoExistente_,prepararItensVenda_,problemasPreco_,promocoes_,promptIA_,promptManualAcao_,promptManual_,provedorIA_,proximoCodigo_,proximoId_,r2_,ratear_,registrarLog_,registrarVenda_,regrasIA_,resposta_,salvarArquivo_,salvarChavesConfig_,salvarCombo_,salvarConfig_,salvarFoto_,salvarIA_,salvarLogo_,salvarObjeto_,salvarProduto_,salvarSiteVendido_,somas_,ss_,statusEntrada_,statusPagamento_,statusProduto_,statusRetirada_,subpasta_,sugerirComIA_,taxasCartao_,testarIA_,textoJsonEntrada_,textoPagamentoSite_,tornarPublico_,urlApp_,urlCatalogo_,vendidosNoSite_,verdadeiro_,verificarToken_,voltarSistemaAcao_';
 
 var ABA = {
   PRODUTOS: 'Produtos',
@@ -43,11 +43,11 @@ var ABA = {
 var COLUNAS = {
   Produtos: ['codigo', 'nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'preco_ideal', 'preco_minimo', 'preco_anunciado',
     'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'criado_em', 'atualizado_em', 'preco_a_combinar', 'site_vendido',
-    'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca'],
+    'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'fora_promocao'],
   Vendas: ['id', 'data', 'tipo', 'combo_nome', 'status', 'comprador', 'contato', 'valor_total', 'valor_recebido', 'reservado_ate',
     'data_venda', 'data_entrega', 'observacoes', 'motivo_cancelamento', 'registrado_por', 'atualizado_em', 'forma_pagamento', 'canal', 'parcelas', 'valor_cobrado', 'taxa_cartao'],
   ItensVenda: ['venda_id', 'codigo', 'quantidade', 'preco_ideal_un', 'preco_minimo_un', 'preco_anunciado_un', 'valor_linha'],
-  Combos: ['id', 'nome', 'descricao', 'itens', 'preco_final', 'publico', 'criado_em', 'atualizado_em'],
+  Combos: ['id', 'nome', 'descricao', 'itens', 'preco_final', 'publico', 'criado_em', 'atualizado_em', 'fora_promocao'],
   Config: ['chave', 'valor', 'descricao'],
   Log: ['data', 'usuario', 'acao', 'detalhe'],
   Pedidos: ['id', 'criado_em', 'nome', 'whatsapp', 'dia', 'horario', 'itens', 'combos', 'total', 'observacao', 'status', 'atualizado_em', 'venda_id']
@@ -147,13 +147,35 @@ function promocoes_(cfg) {
  * Itens com preço fixo (por peça e conjunto) ganham o desconto; lote e sob consulta só a etiqueta.
  */
 function aplicarPromo_(p, promos) {
-  var pct = promos[String(p.categoria || '').trim()] || 0;
+  /* item marcado "Fica fora da promoção" não tem desconto (nem dentro dos combos) */
+  var pct = p.fora_promocao ? 0 : promos[String(p.categoria || '').trim()] || 0;
   var fixo = !p.preco_a_combinar && p.preco_anunciado > 0, f = 1 - pct / 100;
   p.promo_pct = pct;
-  p.preco_promo = fixo && pct ? r2_(p.preco_anunciado * f) : p.preco_anunciado;
-  p.minimo_promo = fixo && pct ? r2_(p.preco_minimo * f) : p.preco_minimo;
-  p.ideal_promo = fixo && pct ? r2_(p.preco_ideal * f) : p.preco_ideal;
+  /* preços com promoção são arredondados para o real inteiro */
+  p.preco_promo = fixo && pct ? Math.round(p.preco_anunciado * f) : p.preco_anunciado;
+  p.minimo_promo = fixo && pct ? Math.round(p.preco_minimo * f) : p.preco_minimo;
+  p.ideal_promo = fixo && pct ? Math.round(p.preco_ideal * f) : p.preco_ideal;
   return p;
+}
+
+/**
+ * Combo acompanha a promoção: o preço cai na mesma proporção que a soma dos itens (com preço fixo) cai.
+ * Ex.: itens somam 1.000 e com promoção 700, combo de 900 vai a 630. Combo "fora da promoção" mantém o preço.
+ * preco_cheio: preço do combo sem promoção; preco_promo: com promoção (real inteiro); promo_pct: % do desconto.
+ */
+function aplicarPromoCombo_(c, mapa) {
+  var orig = 0, novo = 0;
+  c.lista.forEach(function (it) {
+    var p = mapa[it.codigo]; if (!p || p.preco_a_combinar) return;
+    orig += p.preco_anunciado * it.quantidade; novo += p.preco_promo * it.quantidade;
+  });
+  c.preco_cheio = r2_(c.preco_final > 0 ? c.preco_final : orig);
+  c.preco_promo = c.preco_cheio; c.promo_pct = 0;
+  if (c.fora_promocao || !(orig > 0) || !(novo < orig) || !(c.preco_cheio > 0)) return c;
+  c.preco_promo = c.preco_final > 0 ? Math.round(c.preco_final * novo / orig) : r2_(novo);
+  c.promo_pct = Math.max(0, Math.round((1 - c.preco_promo / c.preco_cheio) * 100));
+  if (!(c.preco_promo < c.preco_cheio)) { c.preco_promo = c.preco_cheio; c.promo_pct = 0; }
+  return c;
 }
 
 function vendidosNoSite_(cfg) { return verdadeiro_(cfg && cfg.mostrar_vendidos !== undefined ? cfg.mostrar_vendidos : 'sim'); }
@@ -240,7 +262,7 @@ function textoPagamentoSite_(cfg) {
 var STATUS_VENDA = ['Reservado', 'Vendido', 'Entregue', 'Cancelado'];
 var CAMPOS_PRODUTO = ['nome', 'categoria', 'descricao', 'estado', 'qtd_inicial', 'preco_ideal', 'preco_minimo', 'preco_anunciado',
   'foto', 'fotos_extras', 'foto_origem', 'publicar', 'revisao', 'motivo_revisao', 'observacoes', 'preco_a_combinar', 'site_vendido',
-  'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca'];
+  'modo_preco', 'pecas_conjunto', 'preco_a_partir', 'medidas', 'epoca', 'fora_promocao'];
 var CHAVE_CACHE_CATALOGO = 'catalogo_v1';
 var PASTAS = { FOTOS: 'Fotos dos produtos', AMBIENTES: 'Fotos dos ambientes', DIVULGACAO: 'Divulgação', BACKUPS: 'Backups', MARCA: 'Marca da loja' };
 
@@ -1013,7 +1035,7 @@ function fecharCarrinho(d) {
       if (!p || !p.publicar || p.revisao === 'Pendente' || !(p.preco_anunciado > 0 || p.preco_a_combinar) || p.qtd_disponivel <= 0) { fora.push(it.codigo); return; }
       var q = Math.min(it.quantidade, p.qtd_disponivel);
       itens.push({ codigo: p.codigo, quantidade: q });
-      total += p.preco_a_combinar ? 0 : p.preco_promo * q; /* com a promoção da categoria; combos não mudam */
+      total += p.preco_a_combinar ? 0 : p.preco_promo * q; /* com a promoção da categoria */
     });
     var combos = [];
     (Array.isArray(d.combos) ? d.combos : []).forEach(function (id) {
@@ -1022,7 +1044,7 @@ function fecharCarrinho(d) {
       if (!ok) { fora.push(String(id)); return; }
       if (combos.indexOf(c.id) < 0) {
         combos.push(c.id);
-        total += c.preco_final > 0 ? c.preco_final : c.lista.reduce(function (s, it) { var q = base.mapa[it.codigo]; return s + (q.preco_a_combinar ? 0 : q.preco_anunciado) * it.quantidade; }, 0);
+        total += c.preco_promo; /* já com a promoção, se o combo acompanhar */
       }
     });
     if (!itens.length && !combos.length) throw new Error('Os itens do seu carrinho não estão mais disponíveis. Atualize a página.');
@@ -1126,6 +1148,7 @@ function montarBase_(produtos, vendas, itens, combos, config) {
     p.medidas = String(p.medidas == null ? '' : p.medidas).trim();
     p.epoca = String(p.epoca == null ? '' : p.epoca).trim();
     p.como_vende = comoVende_(p);
+    p.fora_promocao = verdadeiro_(p.fora_promocao);
     aplicarPromo_(p, promos);
     p.revisao = /pend/i.test(String(p.revisao || '')) ? 'Pendente' : 'OK';
     p.qtd_reservada = 0; p.qtd_vendida = 0; p.qtd_entregue = 0; p.valor_vendido = 0;
@@ -1176,6 +1199,8 @@ function montarBase_(produtos, vendas, itens, combos, config) {
     c.lista = normalizarItens_(c.itens);
     c.preco_final = r2_(c.preco_final);
     c.publico = verdadeiro_(c.publico);
+    c.fora_promocao = verdadeiro_(c.fora_promocao);
+    aplicarPromoCombo_(c, mapa);
     comboPorId[c.id] = c;
   });
   return { produtos: produtos, mapa: mapa, vendas: vendas, vendaPorId: vendaPorId, itens: itens, combos: combos, comboPorId: comboPorId, config: config };
@@ -1554,21 +1579,20 @@ function montarCatalogo_(base, url, tz, urlApp, opcoes) {
     // Combo com item "a combinar" só aparece se tiver preço final próprio.
     var temCombinar = c.lista.some(function (it) { return pub[it.codigo].aCombinar; });
     if (temCombinar && !(c.preco_final > 0)) return null;
-    /* combos não mudam com as promoções: a conta usa o preço guardado de cada item */
-    var separado = temCombinar ? c.preco_final : r2_(c.lista.reduce(function (s, it) { return s + base.mapa[it.codigo].preco_anunciado * it.quantidade; }, 0));
+    /* separado: quanto os itens custam hoje comprados um a um (já com as promoções) */
+    var separado = temCombinar ? c.preco_promo : r2_(c.lista.reduce(function (s, it) { return s + pub[it.codigo].preco * it.quantidade; }, 0));
     return {
       id: c.id, nome: String(c.nome || ''), descricao: String(c.descricao || ''), situacao: situacao,
-      preco: c.preco_final > 0 ? c.preco_final : separado, precoSeparado: separado,
+      preco: c.preco_promo, precoSeparado: separado,
+      precoAntigo: c.promo_pct > 0 ? c.preco_cheio : 0, desconto: c.promo_pct || 0,
       itens: c.lista.map(function (it) { return { codigo: it.codigo, quantidade: it.quantidade, nome: pub[it.codigo].nome, foto: pub[it.codigo].foto }; })
     };
   }).filter(Boolean).sort(function (a, b) { return (a.situacao === 'disponivel' ? 0 : 1) - (b.situacao === 'disponivel' ? 0 : 1); });
   var categorias = [];
   produtos.forEach(function (p) { if (categorias.indexOf(p.categoria) < 0) categorias.push(p.categoria); });
-  /* faixa do topo: só categorias em promoção que têm item disponível no site */
-  var promos = promocoes_(cfg), promocoes = [];
-  categorias.forEach(function (cat) {
-    if (promos[cat] && produtos.some(function (p) { return p.categoria === cat && p.disponivel > 0; })) promocoes.push({ categoria: cat, pct: promos[cat] });
-  });
+  /* faixa do topo: "Até X% de desconto", com o maior desconto entre os itens disponíveis no site */
+  var promoMax = 0;
+  produtos.forEach(function (p) { if (p.disponivel > 0 && p.desconto > promoMax) promoMax = p.desconto; });
   // Catálogo vazio só conta como esgotado quando todas as unidades acabaram de verdade.
   var emPreparacao = !(base.produtos.length && base.produtos.every(function (p) { return p.qtd_disponivel === 0; }));
   return {
@@ -1585,7 +1609,7 @@ function montarCatalogo_(base, url, tz, urlApp, opcoes) {
     abaCombos: verdadeiro_(cfg.aba_combos === undefined ? 'sim' : cfg.aba_combos) && combos.length > 0,
     abas: abasSite_(cfg).map(function (a) { return { id: a.id, nome: a.nome, itens: a.itens.filter(function (c) { return pub[c]; }) }; }).filter(function (a) { return a.itens.length; }),
     categorias: categorias,
-    promocoes: promocoes,
+    promoMax: promoMax,
     interesse: incluirVendidos ? interessePorProduto_(base, tz || fuso_()) : {},
     visitas: { semana: String(cfg.horario_semana || ''), fimDeSemana: String(cfg.horario_fim_de_semana || ''), dias: Math.max(1, num_(cfg.dias_agendamento) || 14), hoje: hoje_(tz || fuso_()),
       grade: gradeVisitas_(cfg), fechadas: datasFechadas_(cfg).filter(function (x) { return x >= hoje_(tz || fuso_()); }) },
@@ -1637,6 +1661,7 @@ function aplicarCamposProduto_(alvo, origem) {
     else if (c === 'pecas_conjunto') v = Math.max(0, Math.min(9999, Math.round(num_(v))));
     else if (c === 'medidas') v = limparTextoIA_(v, 80);
     else if (c === 'epoca') v = limparTextoIA_(v, 60);
+    else if (c === 'fora_promocao') v = verdadeiro_(v) ? 'sim' : '';
     else if (c.indexOf('preco_') === 0) v = r2_(Math.max(0, num_(v)));
     else if (c === 'publicar') v = (v === '' || v === null || v === undefined) ? true : verdadeiro_(v);
     else if (c === 'revisao') v = /pend/i.test(String(v || '')) ? 'Pendente' : 'OK';
@@ -2234,6 +2259,7 @@ function moeda_(n) {
  * ============================================================ */
 
 function salvarCombo_(usuario, d) { /* marca-1.2.3 */
+  garantirColunas_(ABA.COMBOS);
   var base = carregarBase_();
   var c = d.combo || {};
   var lista = normalizarItens_(c.itens);
@@ -2249,6 +2275,7 @@ function salvarCombo_(usuario, d) { /* marca-1.2.3 */
   obj.itens = JSON.stringify(lista);
   obj.preco_final = r2_(Math.max(0, num_(c.preco_final)));
   obj.publico = verdadeiro_(c.publico);
+  if (Object.prototype.hasOwnProperty.call(c, 'fora_promocao')) obj.fora_promocao = verdadeiro_(c.fora_promocao) ? 'sim' : '';
   obj.atualizado_em = agora;
   if (existente) salvarObjeto_(ABA.COMBOS, obj); else adicionarObjetos_(ABA.COMBOS, [obj]);
   SpreadsheetApp.flush();
@@ -2485,7 +2512,7 @@ function gerarPdf_(usuario) {
   if (cat.combos.length) {
     par(body, 'Combos', 16, true, '#1b1918').setSpacingBefore(14);
     cat.combos.forEach(function (c) {
-      par(body, c.nome + ' · R$ ' + moeda_(c.preco) + (c.precoSeparado > c.preco ? '  (separado R$ ' + moeda_(c.precoSeparado) + ')' : ''), 11, true);
+      par(body, c.nome + ' · R$ ' + moeda_(c.preco) + (c.precoAntigo > 0 ? '  (de R$ ' + moeda_(c.precoAntigo) + ', ' + c.desconto + '% de desconto)' : (c.precoSeparado > c.preco ? '  (separado R$ ' + moeda_(c.precoSeparado) + ')' : '')), 11, true);
       par(body, c.itens.map(function (i) { return i.quantidade + 'x ' + i.nome + ' (' + i.codigo + ')'; }).join(' · '), 9, false, '#555555');
     });
   }

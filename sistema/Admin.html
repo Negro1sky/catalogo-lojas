@@ -280,7 +280,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.6.0</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.7.0</p>
   </form>
 </section>
 
@@ -326,10 +326,10 @@ var S = {
   div: { tipo: 'produto', codigo: '', comboId: '', saida: null },
   fotoCache: {}
 };
-function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null }; }
+function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null, fora_promocao: false }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.6.0';
-var VERSAO_SERVIDOR = '2.6.0'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.7.0';
+var VERSAO_SERVIDOR = '2.7.0'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -752,16 +752,29 @@ function promosCfg() {
   if (b && typeof b === 'object') Object.keys(b).forEach(function (k) { var n = Math.round(num(String(b[k]).replace(',', '.'))); if (String(k).trim() && n >= 1 && n <= 90) o[String(k).trim()] = n; });
   return o;
 }
-function promoPct(p) { return p ? promosCfg()[String(p.categoria || '').trim()] || 0 : 0; }
+function foraPromo(x) { return !!x && (x.fora_promocao === true || /^(sim|true)$/i.test(String(x.fora_promocao || ''))); }
+function promoPct(p) { return p && !foraPromo(p) ? promosCfg()[String(p.categoria || '').trim()] || 0 : 0; }
 function temPromoPreco(p) { return promoPct(p) > 0 && !p.preco_a_combinar && num(p.preco_anunciado) > 0; }
 function fatorPromo(p) { return temPromoPreco(p) ? 1 - promoPct(p) / 100 : 1; }
 function pillPromo(p) { var n = promoPct(p); return n ? ' <span class="pill st-Promo" title="Promoção da categoria ' + esc(p.categoria) + '">−' + n + '%' + (temPromoPreco(p) ? ' · ' + brl(precoVenda(p)) : '') + '</span>' : ''; }
 /* Preço guardado, sem promoção (combos usam este). Item com "valores por peça" começa em zero. */
 function precoCheio(p) { return p && !p.preco_a_combinar ? num(p.preco_anunciado) : 0; }
-/* Preço que vale numa venda nova: já com a promoção da categoria. */
-function precoVenda(p) { return p ? r2(precoCheio(p) * fatorPromo(p)) : 0; }
-function minimoVenda(p) { return r2(num(p.preco_minimo) * fatorPromo(p)); }
-function idealVenda(p) { return num(p.preco_ideal) > 0 ? r2(num(p.preco_ideal) * fatorPromo(p)) : precoVenda(p); }
+/* Preço que vale numa venda nova: já com a promoção da categoria, arredondado para o real inteiro. */
+function comPromo(v, p) { return temPromoPreco(p) ? Math.round(num(v) * fatorPromo(p)) : num(v); }
+function precoVenda(p) { return p ? comPromo(precoCheio(p), p) : 0; }
+function minimoVenda(p) { return comPromo(p.preco_minimo, p); }
+function idealVenda(p) { return num(p.preco_ideal) > 0 ? comPromo(p.preco_ideal, p) : precoVenda(p); }
+/* Combo acompanha a promoção: cai na mesma proporção que a soma dos itens com preço fixo. Combo fora mantém o preço. */
+function comboPromo(lista, precoFinal, fora) {
+  var orig = 0, novo = 0, pf = num(precoFinal);
+  (lista || []).forEach(function (i) { var p = prod(i.codigo); if (!p || p.preco_a_combinar) return; orig += num(p.preco_anunciado) * i.quantidade; novo += precoVenda(p) * i.quantidade; });
+  var cheio = r2(pf > 0 ? pf : orig), r = { cheio: cheio, novo: cheio, pct: 0 };
+  if (fora || !(orig > 0) || !(novo < orig) || !(cheio > 0)) return r;
+  r.novo = pf > 0 ? Math.round(pf * novo / orig) : r2(novo);
+  r.pct = Math.max(0, Math.round((1 - r.novo / cheio) * 100));
+  if (!(r.novo < cheio)) { r.novo = cheio; r.pct = 0; }
+  return r;
+}
 function precoTexto(p) { return p.preco_a_combinar ? semPrecoTxt(p) : (p.preco_anunciado > 0 ? brl(precoVenda(p)) + (comoVende(p) === 'conjunto' ? ' o conjunto' : '') + (temPromoPreco(p) ? ' (era ' + brl(p.preco_anunciado) + ', −' + promoPct(p) + '%)' : '') : 'sem preço'); }
 /* Como a peça é vendida: unidade, conjunto, lote (valores por peça) ou consulta. */
 var COMO_VENDE = [['unidade', 'Preço por peça'], ['conjunto', 'Conjunto (vende junto)'], ['lote', 'Lote com valores por peça'], ['consulta', 'Sob consulta']];
@@ -1006,6 +1019,7 @@ function abrirProduto(cod, preset) {
 
     '<div id="fp-aviso"></div>' +
     '<label class="chk"><input type="checkbox" id="fp-pub"' + (p.publicar ? ' checked' : '') + '> Mostrar no site</label>' +
+    '<label class="chk"><input type="checkbox" id="fp-fpromo"' + (foraPromo(p) ? ' checked' : '') + '> Fica fora da promoção (sem desconto, nem dentro dos combos)</label>' +
     '<label>Quando vender tudo<select id="fp-sv">' + opt('', p.site_vendido || '', 'Seguir a regra da loja (hoje: ' + (mostrarVendidos() ? 'continua no site com a marca Vendido' : 'sai do site') + ')') + opt('mostrar', p.site_vendido || '', 'Continuar no site com a marca Vendido') + opt('esconder', p.site_vendido || '', 'Sair do site') + '</select></label>' +
     (pend ? blocoPend : '') +
     (novo ? '' : '<div class="qtds"><div>Disponível<b>' + p.qtd_disponivel + '</b></div><div>Reservada<b>' + p.qtd_reservada + '</b></div><div>Vendida<b>' + p.qtd_vendida + '</b></div><div>Entregue<b>' + p.qtd_entregue + '</b></div><div>Valor das vendas<b>' + brl(p.valor_vendido) + '</b></div></div>') +
@@ -1117,7 +1131,7 @@ function lerFicha(m) {
     pecas_conjunto: $('#fp-modo', m).value === 'conjunto' ? Math.max(0, Math.round(num($('#fp-pecas', m).value))) : 0,
     preco_a_partir: $('#fp-modo', m).value === 'lote' ? r2($('#fp-apartir', m).value) : 0,
     medidas: $('#fp-med', m).value.trim(), epoca: $('#fp-epoca', m).value.trim(),
-    publicar: $('#fp-pub', m).checked, site_vendido: $('#fp-sv', m).value, revisao: $('#fp-rev', m).checked ? 'Pendente' : 'OK', motivo_revisao: $('#fp-rev', m).checked ? $('#fp-motivo', m).value.trim() : '',
+    publicar: $('#fp-pub', m).checked, fora_promocao: $('#fp-fpromo', m).checked, site_vendido: $('#fp-sv', m).value, revisao: $('#fp-rev', m).checked ? 'Pendente' : 'OK', motivo_revisao: $('#fp-rev', m).checked ? $('#fp-motivo', m).value.trim() : '',
     foto_origem: $('#fp-origem', m).value.trim(), observacoes: $('#fp-obs', m).value.trim()
   };
 }
@@ -1440,11 +1454,12 @@ function abrirNovaVenda(cfg) {
     }
     else if (cb) {
       var c = comboSalvo(cb.dataset.nvcmb); if (!c) return;
-      var soma = c.lista.reduce(function (t, i) { return t + precoCheio(prod(i.codigo)) * i.quantidade; }, 0), pf = num(c.preco_final), cods = [], faltou = false;
+      var soma = c.lista.reduce(function (t, i) { return t + precoCheio(prod(i.codigo)) * i.quantidade; }, 0), pf = num(c.preco_final), cods = [], faltou = false, cfora = foraPromo(c);
+      var alvo = comboPromo(c.lista, pf, cfora).novo; /* preço do combo, já com a promoção */
       var nPecas = c.lista.reduce(function (t, i) { return t + (prod(i.codigo) ? i.quantidade : 0); }, 0);
       /* combo com preço final: reparte pelo anunciado (ou por peça, se nenhum tiver preço) */
-      /* combos não mudam com as promoções: usam o preço guardado de cada item */
-      function valorCombo(p, q) { if (!(pf > 0)) return r2(precoCheio(p) * q); return soma > 0 ? r2(precoCheio(p) * q * pf / soma) : r2(pf * q / Math.max(1, nPecas)); }
+      /* sem preço final: cada item pelo preço dele (com promoção, se o combo acompanha); com preço final: reparte o preço do combo */
+      function valorCombo(p, q) { if (!(pf > 0)) return r2((cfora ? precoCheio(p) : precoVenda(p)) * q); return soma > 0 ? r2(precoCheio(p) * q * alvo / soma) : r2(alvo * q / Math.max(1, nPecas)); }
       c.lista.forEach(function (i) { var p = prod(i.codigo); if (!p) { faltou = true; return; } var n = adicionar(i.codigo, i.quantidade, valorCombo(p, i.quantidade)); if (n) cods.push(i.codigo); if (n < i.quantidade) faltou = true; });
       if (cods.length) depoisDeAdicionar(cods, 'Combo ' + c.nome + ' adicionado à venda.' + (faltou ? ' Parte dele já tinha sido vendida e ficou de fora.' : ''));
     }
@@ -1819,6 +1834,8 @@ function renderCbMontagem() {
     '<div id="cb-resumo">' + htmlResumoCb(s) + '</div>' +
     '<label style="margin-top:8px">Descrição para divulgação<textarea id="cb-desc" placeholder="Ex.: Conjunto completo para montar um cantinho de café.">' + esc(c.descricao) + '</textarea></label>' +
     '<label class="chk" style="margin-top:6px"><input type="checkbox" id="cb-pub"' + (c.publico ? ' checked' : '') + '> Mostrar este combo no catálogo público</label>' +
+    '<label class="chk" style="margin-top:2px"><input type="checkbox" id="cb-fpromo"' + (c.fora_promocao ? ' checked' : '') + '> Fica fora da promoção (mantém o preço do combo)</label>' +
+    '<div id="cb-promo">' + htmlPromoCb() + '</div>' +
     '<div class="grupo-bt" style="margin-top:12px">' + (c.id
       ? '<button class="btn" data-a="cbLimpar">Novo combo</button><button class="btn" data-a="cbSalvar">Salvar alterações</button><button class="btn" data-a="cbSalvarNovo">Salvar como novo</button>'
       : '<button class="btn" data-a="cbLimpar">Limpar</button><button class="btn" data-a="cbSalvar">Salvar combo</button>') +
@@ -1836,8 +1853,13 @@ function htmlResumoCb(s) {
     (!s.estoqueOk ? '<div class="alerta-box">Algum item não tem unidades suficientes.</div>' : '') +
     '<details class="rateio"><summary>Como o valor é dividido entre os itens</summary><table><tbody>' + s.linhas.map(function (l, i) { return '<tr><td>' + l.q + '× ' + esc(l.p.codigo) + ' ' + esc(l.p.nome) + '</td><td class="n">' + brl(s.rateio[i]) + '</td></tr>'; }).join('') + '</tbody></table></details>';
 }
+function htmlPromoCb() {
+  var c = S.combo, s = calcCombo(c), cp = comboPromo(c.itens, s.final, c.fora_promocao);
+  return cp.pct > 0 ? '<div class="info-box pq">Com as promoções de agora, o combo sai por <b>' + brl(cp.novo) + '</b> (era ' + brl(cp.cheio) + ', −' + cp.pct + '%). É esse o preço no site e na venda.</div>' : '';
+}
 function atualizarResumoCb() {
   var s = calcCombo(S.combo);
+  var cpr = $('#cb-promo'); if (cpr) cpr.innerHTML = htmlPromoCb();
   var t = $('#cb-totais'); if (t) t.innerHTML = htmlTotaisCb(s);
   var r = $('#cb-resumo'); if (r) { var aberto = r.querySelector('details') && r.querySelector('details').open; r.innerHTML = htmlResumoCb(s); if (aberto) r.querySelector('details').open = true; }
 }
@@ -1847,6 +1869,7 @@ function lerCamposCb() {
   var n = $('#cb-nome'); if (n) S.combo.nome = n.value;
   var d = $('#cb-desc'); if (d) S.combo.descricao = d.value;
   var p = $('#cb-pub'); if (p) S.combo.publico = p.checked;
+  var fp = $('#cb-fpromo'); if (fp) S.combo.fora_promocao = fp.checked;
   var f = $('#cb-final'); if (f) S.combo.preco_final = precoDigitadoCb(f.value);
 }
 function mostrarPrecoCb() {
@@ -1857,6 +1880,7 @@ function ligarCb() {
   var n = $('#cb-nome'); if (n) n.addEventListener('input', function (e) { S.combo.nome = e.target.value; });
   var d = $('#cb-desc'); if (d) d.addEventListener('input', function (e) { S.combo.descricao = e.target.value; });
   var p = $('#cb-pub'); if (p) p.addEventListener('change', function (e) { S.combo.publico = e.target.checked; });
+  var fp = $('#cb-fpromo'); if (fp) fp.addEventListener('change', function (e) { S.combo.fora_promocao = e.target.checked; atualizarResumoCb(); });
   var f = $('#cb-final'); if (f) f.addEventListener('input', function (e) { S.combo.preco_final = precoDigitadoCb(e.target.value); atualizarResumoCb(); });
 }
 ACOES.cbAdd = function (el) {
@@ -1875,7 +1899,7 @@ ACOES.cbDesc = function (el) { var s = calcCombo(S.combo); S.combo.preco_final =
 ACOES.cbMinimo = function () { S.combo.preco_final = r2(calcCombo(S.combo).minimo); mostrarPrecoCb(); };
 ACOES.cbSemDesc = function () { S.combo.preco_final = null; mostrarPrecoCb(); };
 ACOES.cbLimpar = function () { S.combo = comboVazio(); S.cbStatus = null; renderCombos(); };
-function comboParaServidor() { var s = calcCombo(S.combo); return { id: S.combo.id, nome: S.combo.nome.trim(), descricao: S.combo.descricao, publico: S.combo.publico, itens: S.combo.itens, preco_final: r2(s.final) }; }
+function comboParaServidor() { var s = calcCombo(S.combo); return { id: S.combo.id, nome: S.combo.nome.trim(), descricao: S.combo.descricao, publico: S.combo.publico, fora_promocao: !!S.combo.fora_promocao, itens: S.combo.itens, preco_final: r2(s.final) }; }
 function salvarComboAtual(comoNovo) {
   lerCamposCb();
   if (!S.combo.nome.trim()) { toast('Dê um nome ao combo.', 'erro'); $('#cb-nome').focus(); return; }
@@ -1901,23 +1925,23 @@ ACOES.cbSalvarNovo = function () { salvarComboAtual(true); };
 ACOES.cbVender = function (el) {
   lerCamposCb();
   var c = comboParaServidor();
-  /* combos não mudam com as promoções: cada item entra pelo preço guardado (com preço final, ele só reparte o total) */
+  /* o combo acompanha a promoção (a não ser que esteja fora): o total já vem com desconto, repartido pelo preço de cada item */
   var itensCb = c.itens.map(function (i) { var p = prod(i.codigo); return p ? { codigo: i.codigo, quantidade: i.quantidade, valor: r2(precoCheio(p) * i.quantidade) } : i; });
-  abrirNovaVenda({ titulo: 'Vender combo', tipo: 'Combo', combo_nome: c.nome || 'Combo', itens: itensCb, valor_total: c.preco_final, status: el.dataset.st, aoConcluir: function () { S.combo = comboVazio(); } });
+  abrirNovaVenda({ titulo: 'Vender combo', tipo: 'Combo', combo_nome: c.nome || 'Combo', itens: itensCb, valor_total: comboPromo(c.itens, c.preco_final, c.fora_promocao).novo, status: el.dataset.st, aoConcluir: function () { S.combo = comboVazio(); } });
 };
 function renderCbSalvos() {
   var l = S.data.combos;
   if (!l.length) { $('#cb-salvos').innerHTML = '<div class="cartao vazio">Nenhum combo salvo. Monte um acima e clique em Salvar combo para divulgar depois.</div>'; return; }
   $('#cb-salvos').innerHTML = '<div class="vendas">' + l.map(function (c) {
-    var s = calcCombo({ itens: c.lista, preco_final: c.preco_final });
+    var s = calcCombo({ itens: c.lista, preco_final: c.preco_final }), cp = comboPromo(c.lista, c.preco_final, foraPromo(c));
     return '<div class="vc"><div class="vc-top"><b>' + esc(c.nome) + '</b><span class="mut pq">' + esc(c.id) + '</span>' + (c.publico ? '<span class="pill st-Disponível">No catálogo</span>' : '<span class="pill">Só interno</span>') + (s.estoqueOk ? '' : '<span class="pill st-Pendente">Estoque insuficiente</span>') + '</div>' +
       '<div class="pq">' + c.lista.map(function (i) { var p = prod(i.codigo); return i.quantidade + '× ' + esc(i.codigo) + (p ? ' ' + esc(p.nome) : ' (excluído)'); }).join(' · ') + '</div>' +
-      '<div class="vc-val"><span>Separado <b>' + brl(s.anun) + '</b></span><span>Combo <b>' + brl(s.final) + '</b></span><span class="mut">Desconto ' + brl(s.desc) + ' (' + pct(s.descPct) + ')</span></div>' +
+      '<div class="vc-val"><span>Separado <b>' + brl(s.anun) + '</b></span><span>Combo <b>' + brl(cp.novo) + '</b>' + (cp.pct > 0 ? ' <span class="pill st-Promo">−' + cp.pct + '%</span> <span class="mut">era ' + brl(cp.cheio) + '</span>' : '') + (foraPromo(c) && Object.keys(promosCfg()).length ? ' <span class="pill">Fora da promoção</span>' : '') + '</span><span class="mut">Desconto ' + brl(s.desc) + ' (' + pct(s.descPct) + ')</span></div>' +
       '<div class="vc-ac"><button class="btn peq" data-a="cbEditar" data-id="' + esc(c.id) + '">Editar ou vender</button><button class="btn peq" data-a="cbDivulgar" data-id="' + esc(c.id) + '">Divulgar</button>' + (c.publico ? '<button class="btn peq" data-a="copiarLinkCombo" data-id="' + esc(c.id) + '">Copiar link</button>' : '') + '<button class="btn peq perigo" data-a="cbExcluir" data-id="' + esc(c.id) + '">Excluir</button></div></div>';
   }).join('') + '</div>';
 }
 function comboSalvo(id) { return S.data.combos.find(function (c) { return c.id === id; }); }
-ACOES.cbEditar = function (el) { var c = comboSalvo(el.dataset.id); S.combo = { id: c.id, nome: c.nome, descricao: c.descricao, publico: !!c.publico, itens: c.lista.map(function (i) { return { codigo: i.codigo, quantidade: i.quantidade }; }), preco_final: c.preco_final || null }; renderCombos(); window.scrollTo(0, 0); };
+ACOES.cbEditar = function (el) { var c = comboSalvo(el.dataset.id); S.combo = { id: c.id, nome: c.nome, descricao: c.descricao, publico: !!c.publico, fora_promocao: foraPromo(c), itens: c.lista.map(function (i) { return { codigo: i.codigo, quantidade: i.quantidade }; }), preco_final: c.preco_final || null }; renderCombos(); window.scrollTo(0, 0); };
 ACOES.cbExcluir = function (el) { var c = comboSalvo(el.dataset.id); confirmar('Excluir o combo "' + c.nome + '"? Os produtos continuam no inventário.', { ok: 'Excluir', perigo: true }).then(function (s) { if (s) acao('excluirCombo', { id: c.id }); }); };
 ACOES.cbDivulgar = function (el) { S.div = { tipo: 'combo', codigo: '', comboId: el.dataset.id, saida: null }; irPara('divulgacao'); };
 
@@ -2958,11 +2982,22 @@ function cartaoPromocoes() {
     var n = S.data.produtos.filter(function (p) { return p.categoria === c && p.qtd_disponivel > 0; }).length;
     return '<tr><td>' + esc(c) + ' <span class="mut pq">(' + n + (n === 1 ? ' item à venda' : ' itens à venda') + ')</span></td><td class="n"><input data-promo="' + esc(c) + '" inputmode="numeric" placeholder="0" value="' + (pr[c] || '') + '" aria-label="Desconto em ' + esc(c) + ', em %" style="width:80px"></td></tr>';
   }).join('');
-  return '<div class="cartao" id="pr-card"><h3>Promoções</h3><p class="mut pq" style="margin-top:0">Desconto em % (de 0 a 90) para cada categoria. Vale para itens com preço por peça ou de conjunto: o site mostra o preço antigo riscado, o novo e uma etiqueta com o %, e o mínimo cai na mesma proporção. Itens "lote" e "sob consulta" ganham só a etiqueta. Combos não mudam. O preço de cada item continua guardado e volta sozinho quando a promoção sai.</p>' +
+  return '<div class="cartao" id="pr-card"><h3>Promoções</h3><p class="mut pq" style="margin-top:0">Desconto em % (de 0 a 90) para cada categoria. Vale para itens com preço por peça ou de conjunto: o site mostra o preço antigo riscado, o novo e uma etiqueta com o %, e o mínimo cai na mesma proporção. Itens "lote" e "sob consulta" ganham só a etiqueta. Combos caem na mesma proporção que a soma dos itens. Preços com promoção ficam no real inteiro. O preço de cada item continua guardado e volta sozinho quando a promoção sai.</p>' +
     (ativas ? '<div class="info-box pq" style="margin-top:0">' + ativas + (ativas === 1 ? ' promoção ativa.' : ' promoções ativas.') + '</div>' : '') +
+    htmlForaPromo() +
     '<div class="tabela-w"><table><thead><tr><th>Categoria</th><th class="n">Desconto (%)</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
     '<div class="grupo-bt" style="margin-top:10px"><button class="btn pri" data-a="salvarPromocoes">Salvar promoções</button><button class="btn" data-a="zerarPromocoes"' + (ativas ? '' : ' disabled') + '>Zerar todas</button></div></div>';
 }
+/* Itens e combos marcados "Fica fora da promoção" (na ficha do item e na edição do combo). */
+function htmlForaPromo() {
+  var its = S.data.produtos.filter(foraPromo), cbs = (S.data.combos || []).filter(foraPromo);
+  var txt = its.length + (its.length === 1 ? ' item' : ' itens') + ' e ' + cbs.length + (cbs.length === 1 ? ' combo' : ' combos') + ' fora da promoção';
+  if (!its.length && !cbs.length) return '<p class="mut pq">Nenhum item ou combo fora da promoção. Para deixar algum de fora, marque "Fica fora da promoção" na ficha do item ou na edição do combo.</p>';
+  return '<details class="pq" style="margin:0 0 10px"><summary><b>' + txt + '</b> (ver quais)</summary><ul style="margin:6px 0 0;padding-left:18px">' +
+    its.map(function (p) { return '<li><button class="link" data-a="abrirProduto" data-cod="' + esc(p.codigo) + '" style="padding:0">' + esc(p.codigo) + ' ' + esc(p.nome) + '</button> <span class="mut">(' + esc(p.categoria) + ')</span></li>'; }).join('') +
+    cbs.map(function (c) { return '<li><button class="link" data-a="cbEditarIr" data-id="' + esc(c.id) + '" style="padding:0">Combo ' + esc(c.nome) + '</button> <span class="mut">(' + esc(c.id) + ')</span></li>'; }).join('') + '</ul></details>';
+}
+ACOES.cbEditarIr = function (el) { ACOES.cbEditar(el); irPara('combos'); };
 ACOES.salvarPromocoes = function () {
   var o = {}, ruim = [];
   $$('[data-promo]').forEach(function (el) {

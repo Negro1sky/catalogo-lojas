@@ -18,8 +18,14 @@ rodar(S, 'api', token, 'importarProdutos', { linhas: [
   { codigo: 'TF-002', nome: 'Cadeira', categoria: 'Móveis', qtd_inicial: 4, preco_minimo: 80, preco_anunciado: 100, publicar: 'sim' },
   { codigo: 'TF-003', nome: 'Abajur', categoria: 'Iluminação', qtd_inicial: 1, preco_minimo: 40, preco_anunciado: 60, publicar: 'sim' },
   { codigo: 'TF-004', nome: 'Pratos', categoria: 'Móveis', qtd_inicial: 1, preco_anunciado: 0, publicar: 'sim' },
-  { codigo: 'TF-005', nome: 'Jogo de cadeiras', categoria: 'Móveis', qtd_inicial: 1, preco_minimo: 500, preco_anunciado: 600, publicar: 'sim' }
+  { codigo: 'TF-005', nome: 'Jogo de cadeiras', categoria: 'Móveis', qtd_inicial: 1, preco_minimo: 500, preco_anunciado: 600, publicar: 'sim' },
+  { codigo: 'TF-006', nome: 'Luminária de pé', categoria: 'Iluminação', qtd_inicial: 1, preco_minimo: 400, preco_anunciado: 500, publicar: 'sim' },
+  { codigo: 'TF-007', nome: 'Aparador', categoria: 'Iluminação', qtd_inicial: 1, preco_anunciado: 500, publicar: 'sim' },
+  { codigo: 'TF-008', nome: 'Banqueta', categoria: 'Tapetes e têxteis', qtd_inicial: 1, preco_anunciado: 217.36, publicar: 'sim' },
+  { codigo: 'TF-009', nome: 'Poltrona da casa', categoria: 'Móveis', qtd_inicial: 1, preco_anunciado: 300, publicar: 'sim' }
 ] });
+rodar(S, 'api', token, 'salvarCombo', { combo: { nome: 'Sala', itens: [{ codigo: 'TF-006', quantidade: 1 }, { codigo: 'TF-007', quantidade: 1 }], preco_final: 900, publico: true } });
+rodar(S, 'api', token, 'salvarCombo', { combo: { nome: 'Sala fixa', itens: [{ codigo: 'TF-006', quantidade: 1 }], preco_final: 450, publico: true, fora_promocao: true } });
 rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-004', como_vende: 'lote', preco_a_partir: 20 } });
 rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-005', como_vende: 'conjunto', pecas_conjunto: 6 } });
 rodar(S, 'api', token, 'salvarCombo', { combo: { nome: 'Kit', itens: [{ codigo: 'TF-002', quantidade: 2 }], preco_final: 0, publico: true } });
@@ -29,7 +35,7 @@ function precoPlanilha(cod) { return S.lerObjetos_('Produtos').find(p => p.codig
 console.log('\nPromoções por categoria');
 t('sem promoção nada muda e não há faixa', () => {
   const c = rodar(S, 'getCatalogo');
-  assert.deepStrictEqual(c.promocoes, []);
+  assert.strictEqual(c.promoMax, 0);
   const p = c.produtos.find(x => x.codigo === 'TF-001'); assert.strictEqual(p.preco, 1000); assert.strictEqual(p.precoAntigo, 0); assert.strictEqual(p.desconto, 0);
 });
 t('recusa desconto fora de 0 a 90', () => {
@@ -46,26 +52,52 @@ t('site: preço novo, antigo riscado e etiqueta; lote só etiqueta; faixa com pr
   const p5 = c.produtos.find(x => x.codigo === 'TF-005'); assert.strictEqual(p5.preco, 480); assert.strictEqual(p5.precoAntigo, 600);
   const p4 = c.produtos.find(x => x.codigo === 'TF-004'); assert.strictEqual(p4.preco, 0); assert.strictEqual(p4.precoAntigo, 0); assert.strictEqual(p4.desconto, 20);
   const p3 = c.produtos.find(x => x.codigo === 'TF-003'); assert.strictEqual(p3.preco, 60); assert.strictEqual(p3.desconto, 0);
-  assert.deepStrictEqual(c.promocoes, [{ categoria: 'Móveis', pct: 20 }]);
+  assert.strictEqual(c.promoMax, 20);
   assert.ok(!JSON.stringify(c).includes('minimo_promo') && !JSON.stringify(c).includes('"preco_minimo"'), 'mínimo não vai para o site');
 });
-t('combos não mudam', () => {
-  const c = rodar(S, 'getCatalogo'); assert.strictEqual(c.combos[0].preco, 200); assert.strictEqual(c.combos[0].precoSeparado, 200);
+t('combo sem preço final acompanha a soma dos itens com desconto', () => {
+  const c = rodar(S, 'getCatalogo'), k = c.combos.find(x => x.nome === 'Kit');
+  assert.strictEqual(k.preco, 160); assert.strictEqual(k.precoAntigo, 200); assert.strictEqual(k.desconto, 20);
+});
+t('combo com preço final cai na mesma proporção (1.000 vira 700, combo de 900 vira 630)', () => {
+  rodar(S, 'api', token, 'salvarConfig', { config: { promocoes: JSON.stringify({ 'Móveis': 20, 'Iluminação': 30 }) } });
+  const c = rodar(S, 'getCatalogo'), k = c.combos.find(x => x.nome === 'Sala');
+  assert.strictEqual(k.preco, 630); assert.strictEqual(k.precoAntigo, 900); assert.strictEqual(k.desconto, 30);
+  assert.strictEqual(c.promoMax, 30, 'faixa mostra o maior desconto');
+});
+t('combo fora da promoção mantém o preço', () => {
+  const k = rodar(S, 'getCatalogo').combos.find(x => x.nome === 'Sala fixa');
+  assert.strictEqual(k.preco, 450); assert.strictEqual(k.precoAntigo, 0); assert.strictEqual(k.desconto, 0);
+  const cab = ss.getSheetByName('Combos').getDataRange().getValues()[0]; assert.ok(cab.includes('fora_promocao'));
+});
+t('item fora da promoção não tem desconto, nem dentro do combo', () => {
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-007', fora_promocao: true } });
+  const c = rodar(S, 'getCatalogo'), p = c.produtos.find(x => x.codigo === 'TF-007'), k = c.combos.find(x => x.nome === 'Sala');
+  assert.strictEqual(p.preco, 500); assert.strictEqual(p.desconto, 0);
+  assert.strictEqual(k.preco, 765, 'só a luminária tem desconto: 1.000 vira 850, combo 900 vira 765');
+  assert.strictEqual(S.lerObjetos_('Produtos').find(x => x.codigo === 'TF-007').fora_promocao, 'sim');
+  rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-007', fora_promocao: false } });
+  assert.strictEqual(rodar(S, 'getCatalogo').produtos.find(x => x.codigo === 'TF-007').desconto, 30);
+});
+t('preço com promoção arredonda para o real inteiro', () => {
+  rodar(S, 'api', token, 'salvarConfig', { config: { promocoes: JSON.stringify({ 'Móveis': 20, 'Tapetes e têxteis': 30 }) } });
+  const p = rodar(S, 'getCatalogo').produtos.find(x => x.codigo === 'TF-008');
+  assert.strictEqual(p.preco, 152); assert.strictEqual(p.precoAntigo, 217.36);
 });
 t('preço original continua guardado na planilha', () => {
   assert.strictEqual(precoPlanilha('TF-001'), 1000);
   rodar(S, 'api', token, 'salvarProduto', { produto: { codigo: 'TF-001', nome: 'Cômoda antiga' } });
   assert.strictEqual(precoPlanilha('TF-001'), 1000, 'salvar o item não grava o preço com desconto');
   const cab = ss.getSheetByName('Produtos').getDataRange().getValues()[0];
-  assert.ok(!cab.some(c => /promo/.test(c)), 'nenhuma coluna nova na planilha');
+  assert.ok(!cab.some(c => /preco_promo|promo_pct|minimo_promo/.test(c)), 'campos calculados não viram coluna');
 });
 t('painel recebe preço e mínimo com desconto', () => {
   const d = rodar(S, 'api', token, 'carregar', {}).dados; const p = d.produtos.find(x => x.codigo === 'TF-001');
   assert.strictEqual(p.preco_anunciado, 1000); assert.strictEqual(p.preco_promo, 800); assert.strictEqual(p.minimo_promo, 640); assert.strictEqual(p.promo_pct, 20);
 });
-t('carrinho do site: item com desconto, combo pelo preço normal', () => {
-  const r = rodar(S, 'fecharCarrinho', { nome: 'Ana', whatsapp: '48999991111', dia: diaSemana, horario: '14:00', itens: [{ codigo: 'TF-001', quantidade: 1 }, { codigo: 'TF-002', quantidade: 1 }], combos: ['C-001'] });
-  assert.strictEqual(r.total, 800 + 80 + 200);
+t('carrinho do site: item e combo com desconto', () => {
+  const r = rodar(S, 'fecharCarrinho', { nome: 'Ana', whatsapp: '48999991111', dia: diaSemana, horario: '14:00', itens: [{ codigo: 'TF-001', quantidade: 1 }, { codigo: 'TF-002', quantidade: 1 }], combos: ['C-003'] });
+  assert.strictEqual(r.total, 800 + 80 + 160);
 });
 t('venda do painel: referência com desconto e mínimo na mesma proporção', () => {
   const r = rodar(S, 'api', token, 'registrarVenda', { itens: [{ codigo: 'TF-002', quantidade: 1 }], status: 'Vendido', forma_pagamento: 'Pix' });
@@ -77,7 +109,8 @@ t('venda do painel: referência com desconto e mínimo na mesma proporção', ()
 t('zerar tudo: preços voltam ao original', () => {
   rodar(S, 'api', token, 'salvarConfig', { config: { promocoes: '' } });
   const c = rodar(S, 'getCatalogo'); const p = c.produtos.find(x => x.codigo === 'TF-001');
-  assert.strictEqual(p.preco, 1000); assert.strictEqual(p.precoAntigo, 0); assert.deepStrictEqual(c.promocoes, []);
+  assert.strictEqual(p.preco, 1000); assert.strictEqual(p.precoAntigo, 0); assert.strictEqual(c.promoMax, 0);
+  assert.strictEqual(c.combos.find(x => x.nome === 'Sala').preco, 900);
 });
 console.log('\n' + ok + ' ok, ' + falhas + ' falhas');
 process.exit(falhas ? 1 : 0);
