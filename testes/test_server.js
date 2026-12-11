@@ -79,7 +79,7 @@ t('configurar_ cria abas e pastas', () => {
   assert.ok(!ss.getSheetByName('Página1'), 'aba padrão removida');
   assert.ok(amb.estado.props.PASTA_FOTOS && amb.estado.props.PASTA_BACKUPS);
   S.configurar_(ss);
-  assert.strictEqual(ss.getSheetByName('Config').getLastRow(), 1 + 28, 'rodar de novo não duplica config');
+  assert.strictEqual(ss.getSheetByName('Config').getLastRow(), 1 + 29, 'rodar de novo não duplica config');
 });
 let token;
 t('senha errada é recusada', () => { assert.throws(() => S.login('Jo', 'errada'), /incorreta/); });

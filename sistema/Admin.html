@@ -253,6 +253,7 @@ input[type=color]{height:44px;padding:3px;cursor:pointer}
 .qtd-ficha .btn{width:44px;min-width:44px;padding:0;font-size:20px}
 .qtd-ficha input{width:90px;text-align:center;font-size:18px;font-weight:700}
 .st-ACombinar{background:var(--bluebg);color:var(--blue)}
+.st-Promo{background:var(--redbg);color:var(--red)}
 label.chk.combinar-box{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:#faf8f6;align-items:flex-start}
 label.chk.combinar-box input{margin-top:2px;flex:none}
 .nv-val.zero{border-color:var(--red);background:var(--redbg)}
@@ -279,7 +280,7 @@ label.chk.combinar-box input{margin-top:2px;flex:none}
     <label>Senha<input id="l-senha" name="senha" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit">Entrar</button>
     <p id="l-erro" class="pq" style="color:var(--red);margin:0"></p>
-    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.5.1</p>
+    <p class="mut pq" style="margin:0;text-align:center">Painel versão 2.6.0</p>
   </form>
 </section>
 
@@ -327,8 +328,8 @@ var S = {
 };
 function comboVazio() { return { id: '', nome: '', descricao: '', publico: true, itens: [], preco_final: null }; }
 var CHAVE_TOKEN = 'liquidacao_token';
-var VERSAO_PAINEL = '2.5.1';
-var VERSAO_SERVIDOR = '2.5.1'; /* versão do Código.gs que este painel espera */
+var VERSAO_PAINEL = '2.6.0';
+var VERSAO_SERVIDOR = '2.6.0'; /* versão do Código.gs que este painel espera */
 var view = document.getElementById('view');
 
 /* ================= UTILITÁRIOS ================= */
@@ -743,9 +744,25 @@ function problemasPreco(p) {
   if (m > 0 && i > 0 && i < m) avisos.push('Ideal (' + brl(i) + ') abaixo do mínimo (' + brl(m) + ').');
   return { erros: erros, avisos: avisos };
 }
-/* Preço que vale numa venda nova: item com "valores por peça" começa em zero. */
-function precoVenda(p) { return p && !p.preco_a_combinar ? num(p.preco_anunciado) : 0; }
-function precoTexto(p) { return p.preco_a_combinar ? semPrecoTxt(p) : (p.preco_anunciado > 0 ? brl(p.preco_anunciado) + (comoVende(p) === 'conjunto' ? ' o conjunto' : '') : 'sem preço'); }
+/* Promoções por categoria (Ajustes > Promoções). Mesma conta do servidor: o preço guardado não muda,
+   o desconto entra na hora. Preço fixo (por peça e conjunto) ganha o desconto; lote e sob consulta, só a etiqueta. */
+function promosCfg() {
+  var o = {}, b = S.data && S.data.config ? S.data.config.promocoes : '';
+  if (typeof b === 'string') { try { b = b ? JSON.parse(b) : {}; } catch (e) { b = {}; } }
+  if (b && typeof b === 'object') Object.keys(b).forEach(function (k) { var n = Math.round(num(String(b[k]).replace(',', '.'))); if (String(k).trim() && n >= 1 && n <= 90) o[String(k).trim()] = n; });
+  return o;
+}
+function promoPct(p) { return p ? promosCfg()[String(p.categoria || '').trim()] || 0 : 0; }
+function temPromoPreco(p) { return promoPct(p) > 0 && !p.preco_a_combinar && num(p.preco_anunciado) > 0; }
+function fatorPromo(p) { return temPromoPreco(p) ? 1 - promoPct(p) / 100 : 1; }
+function pillPromo(p) { var n = promoPct(p); return n ? ' <span class="pill st-Promo" title="Promoção da categoria ' + esc(p.categoria) + '">−' + n + '%' + (temPromoPreco(p) ? ' · ' + brl(precoVenda(p)) : '') + '</span>' : ''; }
+/* Preço guardado, sem promoção (combos usam este). Item com "valores por peça" começa em zero. */
+function precoCheio(p) { return p && !p.preco_a_combinar ? num(p.preco_anunciado) : 0; }
+/* Preço que vale numa venda nova: já com a promoção da categoria. */
+function precoVenda(p) { return p ? r2(precoCheio(p) * fatorPromo(p)) : 0; }
+function minimoVenda(p) { return r2(num(p.preco_minimo) * fatorPromo(p)); }
+function idealVenda(p) { return num(p.preco_ideal) > 0 ? r2(num(p.preco_ideal) * fatorPromo(p)) : precoVenda(p); }
+function precoTexto(p) { return p.preco_a_combinar ? semPrecoTxt(p) : (p.preco_anunciado > 0 ? brl(precoVenda(p)) + (comoVende(p) === 'conjunto' ? ' o conjunto' : '') + (temPromoPreco(p) ? ' (era ' + brl(p.preco_anunciado) + ', −' + promoPct(p) + '%)' : '') : 'sem preço'); }
 /* Como a peça é vendida: unidade, conjunto, lote (valores por peça) ou consulta. */
 var COMO_VENDE = [['unidade', 'Preço por peça'], ['conjunto', 'Conjunto (vende junto)'], ['lote', 'Lote com valores por peça'], ['consulta', 'Sob consulta']];
 var AJUDA_VENDE = {
@@ -905,7 +922,7 @@ ACOES.limparExcecoes = function () {
 };
 function statusPill(p) {
   var s = p.revisao === 'Pendente' ? '<span class="pill st-Pendente">Revisar</span> ' : '';
-  return s + '<span class="pill st-' + esc(p.status) + '">' + esc(p.status) + '</span>' + ({ lote: ' <span class="pill st-ACombinar">Por peça</span>', consulta: ' <span class="pill st-ACombinar">Sob consulta</span>', conjunto: ' <span class="pill">Conjunto</span>' }[comoVende(p)] || '') + btnSiteVendido(p);
+  return s + '<span class="pill st-' + esc(p.status) + '">' + esc(p.status) + '</span>' + ({ lote: ' <span class="pill st-ACombinar">Por peça</span>', consulta: ' <span class="pill st-ACombinar">Sob consulta</span>', conjunto: ' <span class="pill">Conjunto</span>' }[comoVende(p)] || '') + pillPromo(p) + btnSiteVendido(p);
 }
 function renderInvLista() {
   var l = filtrarInv(), c = $('#inv-c');
@@ -1280,7 +1297,8 @@ function abrirNovaVenda(cfg) {
       var p = prod(l.codigo);
       /* valores por peça: o valor fechado vale como anunciado (não conta como desconto) */
       if (p.preco_a_combinar) { var vc = num(l.valor); s.a += vc; s.i += vc; s.m += p.preco_minimo * l.quantidade; return; }
-      s.a += p.preco_anunciado * l.quantidade; s.i += (p.preco_ideal > 0 ? p.preco_ideal : p.preco_anunciado) * l.quantidade; s.m += p.preco_minimo * l.quantidade;
+      /* com promoção na categoria, anunciado, ideal e mínimo caem na mesma proporção */
+      s.a += precoVenda(p) * l.quantidade; s.i += idealVenda(p) * l.quantidade; s.m += minimoVenda(p) * l.quantidade;
     });
     return s;
   }
@@ -1289,7 +1307,7 @@ function abrirNovaVenda(cfg) {
       var av = ehAv(l), p = av ? null : prod(l.codigo);
       var foto = av ? '<div class="mini" style="width:44px;height:44px;border-radius:8px;background:var(--ambbg);color:var(--amb);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-align:center;line-height:1.1">fora do site</div>' : img(p.foto, 80, 'mini', '');
       var titulo = av ? 'Fora do site · ' + esc(l.nome) : esc(p.codigo) + ' · ' + esc(p.nome);
-      var sub = av ? 'Vira um produto novo no inventário, já vendido nesta venda' : disp(p.codigo) + ' disponíveis · ' + (p.preco_a_combinar ? '<b style="color:var(--blue)">valores por peça</b>' + (p.preco_minimo > 0 ? ' · mínimo ' + brl(p.preco_minimo) + ' cada' : '') + (p.preco_anunciado > 0 ? ' · referência ' + brl(p.preco_anunciado) + ' cada' : '') : 'anunciado ' + brl(p.preco_anunciado) + ' cada');
+      var sub = av ? 'Vira um produto novo no inventário, já vendido nesta venda' : disp(p.codigo) + ' disponíveis · ' + (p.preco_a_combinar ? '<b style="color:var(--blue)">valores por peça</b>' + (p.preco_minimo > 0 ? ' · mínimo ' + brl(p.preco_minimo) + ' cada' : '') + (p.preco_anunciado > 0 ? ' · referência ' + brl(p.preco_anunciado) + ' cada' : '') : 'anunciado ' + brl(precoVenda(p)) + ' cada' + (temPromoPreco(p) ? ' <span class="pill st-Promo">−' + promoPct(p) + '%</span> <span class="mut">era ' + brl(p.preco_anunciado) + '</span>' : ''));
       var max = av ? 999 : disp(p.codigo);
       return '<div class="nv-l" style="display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px ' + (l.novo ? '6px;background:var(--okbg);border-radius:8px' : '0') + '">' + foto +
         '<div><b class="pq">' + titulo + '</b><br><span class="mut pq">' + sub + '</span>' +
@@ -1321,7 +1339,7 @@ function abrirNovaVenda(cfg) {
         return livres ? '<button type="button" class="btn peq" data-nvcmb="' + esc(c.id) + '" style="' + est + '">+ Combo ' + esc(c.nome) + ' · ' + pecas + (pecas === 1 ? ' peça' : ' peças') + ' · ' + brl(c.preco_final) + '</button>'
           : '<button type="button" class="btn peq" disabled style="' + est + '">Combo ' + esc(c.nome) + ' · já vendido</button>';
       }
-      var p = r.p, cab = p.codigo + ' · ' + esc(p.nome) + ' · ' + (p.preco_a_combinar ? semPrecoTxt(p) : brl(p.preco_anunciado));
+      var p = r.p, cab = p.codigo + ' · ' + esc(p.nome) + ' · ' + (p.preco_a_combinar ? semPrecoTxt(p) : brl(precoVenda(p)) + (temPromoPreco(p) ? ' (−' + promoPct(p) + '%)' : ''));
       if (r.na && r.na.quantidade < disp(p.codigo)) return '<button type="button" class="btn peq" data-nvadd="' + esc(p.codigo) + '" style="' + est + '">+1 ' + cab + ' <span class="mut">(já está na venda, ' + r.na.quantidade + ' de ' + disp(p.codigo) + ')</span></button>';
       if (r.na) return '<button type="button" class="btn peq" disabled style="' + est + '">' + cab + ' <span class="mut">(já está na venda)</span></button>';
       if (disp(p.codigo) > 0) return '<button type="button" class="btn peq" data-nvadd="' + esc(p.codigo) + '" style="' + est + '">+ ' + cab + (disp(p.codigo) > 1 ? ' <span class="mut">· ' + disp(p.codigo) + ' disp.</span>' : '') + '</button>';
@@ -1422,10 +1440,11 @@ function abrirNovaVenda(cfg) {
     }
     else if (cb) {
       var c = comboSalvo(cb.dataset.nvcmb); if (!c) return;
-      var soma = c.lista.reduce(function (t, i) { return t + precoVenda(prod(i.codigo)) * i.quantidade; }, 0), pf = num(c.preco_final), cods = [], faltou = false;
+      var soma = c.lista.reduce(function (t, i) { return t + precoCheio(prod(i.codigo)) * i.quantidade; }, 0), pf = num(c.preco_final), cods = [], faltou = false;
       var nPecas = c.lista.reduce(function (t, i) { return t + (prod(i.codigo) ? i.quantidade : 0); }, 0);
       /* combo com preço final: reparte pelo anunciado (ou por peça, se nenhum tiver preço) */
-      function valorCombo(p, q) { if (!(pf > 0)) return r2(precoVenda(p) * q); return soma > 0 ? r2(precoVenda(p) * q * pf / soma) : r2(pf * q / Math.max(1, nPecas)); }
+      /* combos não mudam com as promoções: usam o preço guardado de cada item */
+      function valorCombo(p, q) { if (!(pf > 0)) return r2(precoCheio(p) * q); return soma > 0 ? r2(precoCheio(p) * q * pf / soma) : r2(pf * q / Math.max(1, nPecas)); }
       c.lista.forEach(function (i) { var p = prod(i.codigo); if (!p) { faltou = true; return; } var n = adicionar(i.codigo, i.quantidade, valorCombo(p, i.quantidade)); if (n) cods.push(i.codigo); if (n < i.quantidade) faltou = true; });
       if (cods.length) depoisDeAdicionar(cods, 'Combo ' + c.nome + ' adicionado à venda.' + (faltou ? ' Parte dele já tinha sido vendida e ficou de fora.' : ''));
     }
@@ -1736,7 +1755,7 @@ function cartaoVisita(v) {
   var linhas = (v.combos || []).map(function (id) { var c = comboSalvo(id); return '<li>Combo ' + esc(c ? c.nome : id) + (c ? ' · ' + brl(c.preco_final) : '') + '</li>'; }).join('') +
     v.itens.map(function (i) {
       var p = prod(i.codigo), fora = !comprou && (!p || p.qtd_disponivel < i.quantidade);
-      return '<li>' + i.quantidade + '× ' + esc(i.codigo) + ' ' + esc(p ? p.nome : '') + (p ? ' · ' + (p.preco_a_combinar ? semPrecoTxt(p) : brl(p.preco_anunciado * i.quantidade)) : '') + (fora ? ' <span class="alerta" style="color:var(--red);font-weight:700">(já vendido)</span>' : '') + '</li>';
+      return '<li>' + i.quantidade + '× ' + esc(i.codigo) + ' ' + esc(p ? p.nome : '') + (p ? ' · ' + (p.preco_a_combinar ? semPrecoTxt(p) : brl(precoVenda(p) * i.quantidade)) : '') + (fora ? ' <span class="alerta" style="color:var(--red);font-weight:700">(já vendido)</span>' : '') + '</li>';
     }).join('');
   var sit = situacaoVisita(v);
   return '<div class="vc"><div class="vc-top"><b>' + esc(String(v.horario || '').replace(/:00$/, 'h').replace(':', 'h')) + ' · ' + esc(v.nome) + '</b><span class="pq" style="color:' + sit[1] + ';font-weight:700">' + esc(sit[0]) + '</span><span class="mut pq">' + esc(v.id) + '</span></div>' +
@@ -1882,7 +1901,9 @@ ACOES.cbSalvarNovo = function () { salvarComboAtual(true); };
 ACOES.cbVender = function (el) {
   lerCamposCb();
   var c = comboParaServidor();
-  abrirNovaVenda({ titulo: 'Vender combo', tipo: 'Combo', combo_nome: c.nome || 'Combo', itens: c.itens, valor_total: c.preco_final, status: el.dataset.st, aoConcluir: function () { S.combo = comboVazio(); } });
+  /* combos não mudam com as promoções: cada item entra pelo preço guardado (com preço final, ele só reparte o total) */
+  var itensCb = c.itens.map(function (i) { var p = prod(i.codigo); return p ? { codigo: i.codigo, quantidade: i.quantidade, valor: r2(precoCheio(p) * i.quantidade) } : i; });
+  abrirNovaVenda({ titulo: 'Vender combo', tipo: 'Combo', combo_nome: c.nome || 'Combo', itens: itensCb, valor_total: c.preco_final, status: el.dataset.st, aoConcluir: function () { S.combo = comboVazio(); } });
 };
 function renderCbSalvos() {
   var l = S.data.combos;
@@ -2261,7 +2282,7 @@ ACOES.divTipo = function (el) { S.div.tipo = el.dataset.t; S.div.saida = null; r
 function lojaTag() { return S.data.config.nome_loja || ''; }
 function textoProduto(p, k) {
   var c = S.data.config, w = whatsFmt(c.whatsapp), link = linkProduto(p.codigo), L = [];
-  var preco = comoVende(p) === 'consulta' ? 'preço sob consulta' : (p.preco_a_combinar ? 'varia por peça' + (p.preco_a_partir > 0 ? ', a partir de ' + brl(p.preco_a_partir) : '') : brl(p.preco_anunciado) + (comoVende(p) === 'conjunto' ? ' o conjunto' + (p.pecas_conjunto > 1 ? ' com ' + p.pecas_conjunto + ' peças' : '') : (p.qtd_disponivel > 1 ? ' cada' : '')));
+  var preco = comoVende(p) === 'consulta' ? 'preço sob consulta' : (p.preco_a_combinar ? 'varia por peça' + (p.preco_a_partir > 0 ? ', a partir de ' + brl(p.preco_a_partir) : '') : brl(precoVenda(p)) + (comoVende(p) === 'conjunto' ? ' o conjunto' + (p.pecas_conjunto > 1 ? ' com ' + p.pecas_conjunto + ' peças' : '') : (p.qtd_disponivel > 1 ? ' cada' : '')) + (temPromoPreco(p) ? ' (de ' + brl(p.preco_anunciado) + ', ' + promoPct(p) + '% de desconto)' : ''));
   var qtd = p.qtd_disponivel > 1 ? p.qtd_disponivel + ' unidades disponíveis' : 'Peça única';
   if (k === 'curta') return p.nome + ' (' + p.codigo + ')' + (p.estado ? ' · estado ' + p.estado.toLowerCase() : '') + ' · ' + preco + (p.descricao ? '\n' + p.descricao : '');
   if (k === 'insta') {
@@ -2412,7 +2433,7 @@ function arteProduto(p, formato) {
     x.fillStyle = COR.suave; x.font = '500 34px ' + F_TXT;
     x.fillText([p.estado ? 'Estado: ' + p.estado : '', p.qtd_disponivel > 1 ? p.qtd_disponivel + ' unidades' : 'Peça única'].filter(Boolean).join('  ·  '), M, y);
     y += 18 + 100;
-    x.fillStyle = COR.tinta; x.font = '800 ' + (p.preco_a_combinar ? 76 : 100) + 'px ' + F_TXT; var preco = p.preco_a_combinar ? (comoVende(p) === 'consulta' ? 'Sob consulta' : 'Valores por peça') : brl(p.preco_anunciado); x.fillText(preco, M, y);
+    x.fillStyle = COR.tinta; x.font = '800 ' + (p.preco_a_combinar ? 76 : 100) + 'px ' + F_TXT; var preco = p.preco_a_combinar ? (comoVende(p) === 'consulta' ? 'Sob consulta' : 'Valores por peça') : brl(precoVenda(p)); x.fillText(preco, M, y);
     if (p.qtd_disponivel > 1 && !p.preco_a_combinar && comoVende(p) !== 'conjunto') { var wp = x.measureText(preco).width; x.font = '600 38px ' + F_TXT; x.fillStyle = COR.suave; x.fillText(' cada', M + wp, y); }
     rodapeCta(x, W, H, M, 'Peça pelo código ' + p.codigo);
     return cv;
@@ -2930,6 +2951,33 @@ function ligarPagamentoCard() {
   card.addEventListener('input', atualizarPagamentoTela); card.addEventListener('change', atualizarPagamentoTela);
   atualizarPagamentoTela();
 }
+/* Promoções por categoria: desconto em % que entra na hora; o preço guardado de cada item não muda. */
+function cartaoPromocoes() {
+  var pr = promosCfg(), cats = categorias(), ativas = Object.keys(pr).filter(function (k) { return cats.indexOf(k) >= 0; }).length;
+  var linhas = cats.map(function (c) {
+    var n = S.data.produtos.filter(function (p) { return p.categoria === c && p.qtd_disponivel > 0; }).length;
+    return '<tr><td>' + esc(c) + ' <span class="mut pq">(' + n + (n === 1 ? ' item à venda' : ' itens à venda') + ')</span></td><td class="n"><input data-promo="' + esc(c) + '" inputmode="numeric" placeholder="0" value="' + (pr[c] || '') + '" aria-label="Desconto em ' + esc(c) + ', em %" style="width:80px"></td></tr>';
+  }).join('');
+  return '<div class="cartao" id="pr-card"><h3>Promoções</h3><p class="mut pq" style="margin-top:0">Desconto em % (de 0 a 90) para cada categoria. Vale para itens com preço por peça ou de conjunto: o site mostra o preço antigo riscado, o novo e uma etiqueta com o %, e o mínimo cai na mesma proporção. Itens "lote" e "sob consulta" ganham só a etiqueta. Combos não mudam. O preço de cada item continua guardado e volta sozinho quando a promoção sai.</p>' +
+    (ativas ? '<div class="info-box pq" style="margin-top:0">' + ativas + (ativas === 1 ? ' promoção ativa.' : ' promoções ativas.') + '</div>' : '') +
+    '<div class="tabela-w"><table><thead><tr><th>Categoria</th><th class="n">Desconto (%)</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+    '<div class="grupo-bt" style="margin-top:10px"><button class="btn pri" data-a="salvarPromocoes">Salvar promoções</button><button class="btn" data-a="zerarPromocoes"' + (ativas ? '' : ' disabled') + '>Zerar todas</button></div></div>';
+}
+ACOES.salvarPromocoes = function () {
+  var o = {}, ruim = [];
+  $$('[data-promo]').forEach(function (el) {
+    var x = String(el.value || '').trim().replace('%', '').replace(',', '.'); if (x === '') return;
+    var n = Number(x); if (!isFinite(n) || n < 0 || n > 90) { ruim.push(el.dataset.promo); return; }
+    if (Math.round(n) > 0) o[el.dataset.promo] = Math.round(n);
+  });
+  if (ruim.length) { toast('Confira o desconto de ' + ruim.join(', ') + ': use um número de 0 a 90.', 'erro'); return; }
+  acao('salvarConfig', { config: { promocoes: JSON.stringify(o) } });
+};
+ACOES.zerarPromocoes = function () {
+  confirmar('Tirar todas as promoções? Os preços voltam ao valor original na hora, no site e no painel.', { ok: 'Zerar todas' }).then(function (sim) {
+    if (sim) acao('salvarConfig', { config: { promocoes: '' } });
+  });
+};
 ACOES.salvarPagamento = function () {
   var r = lerPagamentoTela();
   if (!(r.desconto >= 0 && r.desconto <= 50)) { toast('O desconto no Pix vai de 0% a 50%.', 'erro'); return; }
@@ -2940,12 +2988,12 @@ ACOES.salvarPagamento = function () {
 };
 function renderAjustes() {
   var c = S.data.config;
-  view.innerHTML = '<nav class="aj-ind" aria-label="Seções dos ajustes">' + [['aj-abas', 'Abas do site'], ['vd-card', 'Vendidos no site'], ['aj-dados', 'Dados da loja'], ['mc-card', 'Logo e cores'], ['ia-card', 'Agente de fotos (IA)'], ['en-card', 'Entrada de itens'], ['pg-card', 'Pagamento e taxas'], ['hv-card', 'Horários de visita'], ['si-card', 'Sistema'], ['aj-backup', 'Backup']].filter(function (x) { return plataforma() || (x[0] !== 'ia-card' && x[0] !== 'en-card'); }).map(function (x) { return '<a href="#' + x[0] + '" data-a="irSecao" data-alvo="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>' +
+  view.innerHTML = '<nav class="aj-ind" aria-label="Seções dos ajustes">' + [['aj-abas', 'Abas do site'], ['vd-card', 'Vendidos no site'], ['aj-dados', 'Dados da loja'], ['mc-card', 'Logo e cores'], ['ia-card', 'Agente de fotos (IA)'], ['en-card', 'Entrada de itens'], ['pg-card', 'Pagamento e taxas'], ['pr-card', 'Promoções'], ['hv-card', 'Horários de visita'], ['si-card', 'Sistema'], ['aj-backup', 'Backup']].filter(function (x) { return plataforma() || (x[0] !== 'ia-card' && x[0] !== 'en-card'); }).map(function (x) { return '<a href="#' + x[0] + '" data-a="irSecao" data-alvo="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>' +
     '<div class="div-g"><div style="display:grid;gap:14px;align-content:start">' + cartaoAbas() + cartaoVendidos() + '<div class="cartao" id="aj-dados"><h3>Dados da loja e do catálogo</h3><div style="display:grid;gap:10px">' + CAMPOS_CFG.map(function (f) {
     var v = f[0] === 'whatsapp' ? whatsFmt(c[f[0]]) : c[f[0]];
     return '<label>' + esc(f[1]) + (f[2] ? '<textarea data-cfg="' + f[0] + '" style="min-height:' + (f[2] === 2 ? 160 : 70) + 'px">' + esc(v) + '</textarea>' : '<input data-cfg="' + f[0] + '" value="' + esc(v) + '">') + '</label>';
   }).join('') + '<button class="btn pri" data-a="salvarCfg">Salvar ajustes</button></div></div>' + cartaoMarca() + (plataforma() ? cartaoEntrada() + cartaoIA() : '') + '</div>' +
-    '<div style="display:grid;gap:14px;align-content:start">' + cartaoPagamento() + cartaoHorarios() + '<div class="cartao"><h3>Links</h3><div class="pq" style="display:grid;gap:8px"><div>Catálogo público<br>' + (S.data.urlCatalogo ? '<a href="' + esc(S.data.urlCatalogo) + '" target="_blank" rel="noopener">' + esc(S.data.urlCatalogo) + '</a>' : '<span class="mut">Implante o app para gerar o link.</span>') + '</div><div>Planilha com todos os dados<br><a href="' + esc(S.data.urlPlanilha) + '" target="_blank" rel="noopener">Abrir no Google Sheets</a></div></div></div>' +
+    '<div style="display:grid;gap:14px;align-content:start">' + cartaoPagamento() + cartaoPromocoes() + cartaoHorarios() + '<div class="cartao"><h3>Links</h3><div class="pq" style="display:grid;gap:8px"><div>Catálogo público<br>' + (S.data.urlCatalogo ? '<a href="' + esc(S.data.urlCatalogo) + '" target="_blank" rel="noopener">' + esc(S.data.urlCatalogo) + '</a>' : '<span class="mut">Implante o app para gerar o link.</span>') + '</div><div>Planilha com todos os dados<br><a href="' + esc(S.data.urlPlanilha) + '" target="_blank" rel="noopener">Abrir no Google Sheets</a></div></div></div>' +
     '<div class="cartao"><h3>' + (plataforma() ? 'Importar e exportar' : 'Exportar') + '</h3><div class="grupo-bt">' + (plataforma() ? '<button class="btn" data-a="importar">Importar CSV ou Excel</button>' : '') + '<button class="btn" data-a="exportarXlsx">Exportar Excel</button><button class="btn" data-a="exportarCsv" data-t="produtos">CSV de produtos</button><button class="btn" data-a="exportarCsv" data-t="vendas">CSV de vendas</button></div></div>' +
     cartaoSistema() + cartaoCadastro() +
     '<div class="cartao" id="aj-backup"><h3>Backup</h3><p class="mut pq">O backup no Drive salva uma cópia completa da planilha em Excel na pasta Backups. Para backup automático diário, use o menu Catálogo na planilha.</p><div class="grupo-bt"><button class="btn pri" data-a="backup">Fazer backup no Drive</button><button class="btn" data-a="backupJson">Baixar cópia (JSON)</button></div><div id="bk-r"></div></div>' +

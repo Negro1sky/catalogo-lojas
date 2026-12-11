@@ -36,6 +36,9 @@ main{max-width:1240px;margin:0 auto;padding:16px max(5vw,18px) 120px}
 .foto{position:relative;aspect-ratio:1;background:var(--ph);cursor:zoom-in;display:block;width:100%;border:0;padding:0}
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
 .foto .cod{position:absolute;left:10px;top:10px;background:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.foto .promo{position:absolute;left:10px;bottom:10px;background:var(--acc);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}
+.preco.promo{white-space:normal}
+.preco.promo .de{display:inline-block;white-space:nowrap}
 .foto .ult{position:absolute;right:10px;top:10px;background:var(--acc);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .sem{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px}
 .selo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);background:rgba(27,25,24,.88);color:#fff;font-weight:800;font-size:17px;letter-spacing:.08em;text-transform:uppercase;padding:8px 20px;border-radius:8px;pointer-events:none;white-space:nowrap}
@@ -67,6 +70,9 @@ main{max-width:1240px;margin:0 auto;padding:16px max(5vw,18px) 120px}
 .de{text-decoration:line-through;color:var(--mut);font-size:14px;margin-left:6px;font-weight:500}
 .tag{display:inline-block;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:3px}
 .vazio{text-align:center;color:var(--mut);padding:50px 10px}
+.faixa{background:var(--acc);color:#fff;font-size:14px;font-weight:600;text-align:center;padding:9px max(5vw,18px);line-height:1.4}
+.faixa b{font-weight:800}
+.faixa button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0}
 .equipe{color:var(--mut);font-size:13px}
 footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px) 140px;font-size:14px;color:var(--mut)}
 .barra{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;width:min(560px,calc(100% - 24px));background:var(--pri);color:var(--pri-txt);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -120,6 +126,7 @@ button.mosaico{border:0;padding:0;cursor:pointer;width:100%;font:inherit}
 </style>
 </head>
 <body>
+<div class="faixa hidden" id="faixa" role="region" aria-label="Promoções"></div>
 <header class="topo" id="topo"></header>
 <div class="ferr"><div class="ferr-i"><input class="busca" id="busca" type="search" placeholder="Buscar por nome ou código" aria-label="Buscar"><div class="chips" id="chips" role="group" aria-label="Categorias"></div></div></div>
 <main id="conteudo"></main>
@@ -144,15 +151,20 @@ var ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function $(s, r) { return (r || document).querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function brl(n) { return FMT.format(Number(n) || 0); }
+/* Promoção da categoria: o preço já vem com desconto do servidor; precoAntigo é o preço de antes (só itens com preço fixo). */
+function etiqueta(p) { return p.desconto > 0 ? '<span class="tag">−' + p.desconto + '%</span>' : ''; }
 function precoTxt(p, cada) {
   if (p.modo === 'consulta') return 'Preço sob consulta';
   if (p.aCombinar) return 'Valores por peça' + (p.aPartir > 0 ? ', a partir de ' + brl(p.aPartir) : '');
-  return brl(p.preco) + (p.modo === 'conjunto' ? ' o conjunto' : (cada && p.disponivel > 1 ? ' cada' : ''));
+  return brl(p.preco) + (p.modo === 'conjunto' ? ' o conjunto' : (cada && p.disponivel > 1 ? ' cada' : '')) + (p.precoAntigo > 0 ? ', com ' + p.desconto + '% de desconto' : '');
 }
-function precoHtml(p, riscado) {
-  if (p.modo === 'consulta') return '<div class="preco combinar">Preço sob consulta</div>';
-  if (p.aCombinar) return '<div class="preco combinar">Valores por peça' + (p.aPartir > 0 ? ' <small>a partir de ' + brl(p.aPartir) + '</small>' : '') + '</div>';
-  return '<div class="preco"' + (riscado ? ' style="color:var(--mut);text-decoration:line-through"' : '') + '>' + brl(p.preco) + (p.modo !== 'conjunto' && p.disponivel > 1 ? ' <small>cada</small>' : '') + '</div>';
+/* semEtiqueta: no card a etiqueta fica na foto */
+function precoHtml(p, riscado, semEtiqueta) {
+  var etq = riscado || semEtiqueta ? '' : etiqueta(p);
+  if (p.modo === 'consulta') return '<div class="preco combinar">Preço sob consulta' + etq + '</div>';
+  if (p.aCombinar) return '<div class="preco combinar">Valores por peça' + (p.aPartir > 0 ? ' <small>a partir de ' + brl(p.aPartir) + '</small>' : '') + etq + '</div>';
+  var promo = !riscado && p.precoAntigo > 0;
+  return '<div class="preco' + (promo ? ' promo' : '') + '"' + (riscado ? ' style="color:var(--mut);text-decoration:line-through"' : '') + '>' + brl(p.preco) + (p.modo !== 'conjunto' && p.disponivel > 1 ? ' <small>cada</small>' : '') + (promo ? ' <span class="de">' + brl(p.precoAntigo) + '</span>' : '') + etq + '</div>';
 }
 /* Quantidade e tipo da peça: conjunto, várias unidades, lote ou peça única. */
 function qtdTxt(p, longo) {
@@ -281,10 +293,16 @@ function renderTopo() {
     (c.subtitulo_catalogo ? '<p class="sub">' + esc(c.subtitulo_catalogo) + '</p>' : '') +
     '<div class="info">' + (c.local_retirada ? '<span>Retirada: ' + esc(c.local_retirada) + '</span>' : '') + (textoHorarios() ? '<span>Visitas: ' + esc(textoHorarios()) + '</span>' : '') + '<span>Pagamento na retirada' + (c.pagamento ? ': ' + esc(c.pagamento) : '') + '</span>' + (nDisp() ? '<span>' + nDisp() + ' itens disponíveis</span>' : '') + (D.atualizado ? '<span>Atualizado em ' + esc(D.atualizado) + '</span>' : '') + '</div>';
   document.title = c.nome_loja || 'Catálogo';
+  renderFaixa();
   $('#rodape').innerHTML = (c.rodape_catalogo ? '<p>' + esc(c.rodape_catalogo) + '</p>' : '') +
     '<p>' + (whats() ? 'WhatsApp <a href="' + esc('https://wa.me/' + whats()) + '" target="_blank" rel="noopener">' + esc(fmtWhats(whats())) + '</a>' : '') +
     (c.instagram ? (whats() ? ' · ' : '') + 'Instagram <a href="' + esc('https://instagram.com/' + c.instagram) + '" target="_blank" rel="noopener">@' + esc(c.instagram) + '</a>' : '') + '</p>' +
     (c.admin ? '<p><a class="equipe" href="' + esc(c.admin) + '" target="_top">Acesso da equipe</a></p>' : '');
+}
+function renderFaixa() {
+  var l = D.promocoes || [], f = $('#faixa');
+  f.classList.toggle('hidden', !l.length);
+  f.innerHTML = l.length ? '<b>Promoção:</b> ' + l.map(function (x) { return '<button type="button" data-cat="' + esc(x.categoria) + '">' + esc(x.categoria) + '</button> com ' + x.pct + '% de desconto'; }).join(' · ') : '';
 }
 function fmtWhats(d) { var m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(d); return m ? '(' + m[1] + ') ' + m[2] + '-' + m[3] : d; }
 function hTxt(j) { return j ? j.ini.replace(/:00$/, '').replace(':', 'h') + (/:00$/.test(j.ini) ? 'h' : '') + ' às ' + j.fim.replace(/:00$/, '').replace(':', 'h') + (/:00$/.test(j.fim) ? 'h' : '') : ''; }
@@ -335,12 +353,12 @@ function renderChips() {
 }
 function card(p) {
   var no = !!st.sel[p.codigo], fim = acabou(p);
-  return '<article class="card' + (fim ? ' esgotado' : '') + '"><button class="foto" data-det="' + esc(p.codigo) + '" aria-label="Ver detalhes de ' + esc(p.nome) + '">' + img(p.foto, 600, p.nome) + '<span class="cod">' + esc(p.codigo) + '</span>' + seloFim(p) + '</button>' +
+  return '<article class="card' + (fim ? ' esgotado' : '') + '"><button class="foto" data-det="' + esc(p.codigo) + '" aria-label="Ver detalhes de ' + esc(p.nome) + '">' + img(p.foto, 600, p.nome) + '<span class="cod">' + esc(p.codigo) + '</span>' + (!fim && p.desconto > 0 ? '<span class="promo">−' + p.desconto + '%</span>' : '') + seloFim(p) + '</button>' +
     '<div class="cb"><h3 class="nome" data-det="' + esc(p.codigo) + '">' + esc(p.nome) + '</h3>' +
     '<div class="meta">' + [p.estado ? 'Estado: ' + esc(p.estado) : '', p.epoca ? esc(p.epoca) : '', fim ? '' : esc(qtdTxt(p))].filter(Boolean).join(' · ') + '</div>' +
     notaInteresse([p.codigo], !fim) +
     (p.descricao ? '<div class="meta desc">' + esc(p.descricao.length > 110 ? p.descricao.slice(0, 107) + '…' : p.descricao) + '</div>' : '') +
-    precoHtml(p) +
+    precoHtml(p, false, true) +
     (fim ? '<div class="acoes" style="grid-template-columns:1fr"><span class="btn fim">' + rotuloFim(p) + '</span></div></div></article>'
       : '<div class="acoes"' + (whats() ? '' : ' style="grid-template-columns:1fr"') + '>' + (whats() ? btnInteresse(msgInteresse(p), rotuloInteresse(p)) : '') +
     '<button class="btn sec" data-sel="' + esc(p.codigo) + '" aria-pressed="' + no + '">' + (no ? 'No carrinho ✓' : '+ Carrinho') + '</button></div></div></article>');
@@ -585,7 +603,7 @@ function abrirOrcamento() {
 }
 function msgOrc() {
   var tot = 0, l = Object.keys(st.cmb).map(function (id) { var c = combo(id); if (!c) return ''; tot += c.preco; return '• Combo ' + c.nome + ' (' + brl(c.preco) + ')'; }).filter(Boolean)
-    .concat(Object.keys(st.sel).map(function (c) { var p = prod(c); if (!p) return ''; if (!p.aCombinar) tot += p.preco * st.sel[c]; return '• ' + st.sel[c] + '× ' + p.codigo + ' ' + p.nome + ' (' + (p.aCombinar ? semPrecoTxt(p) : brl(p.preco) + (p.modo === 'conjunto' ? ' o conjunto' : (st.sel[c] > 1 ? ' cada' : ''))) + ')'; }).filter(Boolean));
+    .concat(Object.keys(st.sel).map(function (c) { var p = prod(c); if (!p) return ''; if (!p.aCombinar) tot += p.preco * st.sel[c]; return '• ' + st.sel[c] + '× ' + p.codigo + ' ' + p.nome + ' (' + (p.aCombinar ? semPrecoTxt(p) : brl(p.preco) + (p.modo === 'conjunto' ? ' o conjunto' : (st.sel[c] > 1 ? ' cada' : '')) + (p.precoAntigo > 0 ? ', com ' + p.desconto + '% de desconto' : '')) + ')'; }).filter(Boolean));
   return 'Olá! Quero um orçamento para levar estes itens do catálogo:\n' + l.join('\n') + '\n\nTotal anunciado: ' + brl(tot) + (qtdACombinar() ? ' ' + notaACombinar(qtdACombinar()) : '') + '\nVocês fazem um valor especial para o conjunto?';
 }
 
@@ -606,7 +624,7 @@ document.addEventListener('click', function (e) {
   var sc = e.target.closest('[data-selc]');
   if (sc) { var id = sc.dataset.selc; if (st.cmb[id]) delete st.cmb[id]; else st.cmb[id] = 1; salvarSel(); render(); return; }
   var ch = e.target.closest('[data-cat],[data-aba]');
-  if (ch && ch.closest('#chips')) {
+  if (ch && (ch.closest('#chips') || ch.closest('#faixa'))) {
     if (ch.dataset.aba !== undefined) { st.aba = ch.dataset.aba; st.cat = ''; } else { st.cat = ch.dataset.cat; st.aba = ''; }
     renderChips(); render(); window.scrollTo({ top: $('.ferr').offsetTop, behavior: 'smooth' });
   }
@@ -616,9 +634,9 @@ $('#barra-b').addEventListener('click', abrirOrcamento);
 
 function aplicar(novo) {
   if (!novo || !novo.produtos) return;
-  var antes = JSON.stringify(D.produtos) + JSON.stringify(D.combos) + JSON.stringify(D.interesse || {});
+  var antes = JSON.stringify(D.produtos) + JSON.stringify(D.combos) + JSON.stringify(D.interesse || {}) + JSON.stringify(D.promocoes || []);
   D = novo; ajustarSel();
-  if (antes !== JSON.stringify(D.produtos) + JSON.stringify(D.combos) + JSON.stringify(D.interesse || {})) { renderTopo(); renderChips(); render(); }
+  if (antes !== JSON.stringify(D.produtos) + JSON.stringify(D.combos) + JSON.stringify(D.interesse || {}) + JSON.stringify(D.promocoes || [])) { renderTopo(); renderChips(); render(); }
 }
 setInterval(function () {
   if (document.hidden || !window.google || !google.script || !google.script.run) return;
